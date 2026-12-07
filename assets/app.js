@@ -30,7 +30,7 @@ THE SOFTWARE.
   if (window.__BSA_DESK_APP_LOADED__) return;
   window.__BSA_DESK_APP_LOADED__ = true;
   // User-facing release label only. Do not use for storage schemas or caches.
-  const BSA_RELEASE_LABEL = "V1.6";
+  const BSA_RELEASE_LABEL = "V1.9";
   const S = (t, p = null, s = false) => ({ t, p, s });
   const CFAS_TOPICS = [
     {
@@ -2552,8 +2552,8 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
 
   // v4.6.1: canonical downloadable reference documents, embedded for offline use.
   const BSA_RESOURCE_FILES = [
-    {id:"source-rules",name:"AI Source & Output Instructions",filename:"BSA_AI_SOURCE_RULES.md",type:"text/markdown;charset=utf-8",summary:"Updated source-first requirements for Topic Packs, individual JSON imports, rulebooks, and financial statements.",body:"# BSA Study Desk — Source-First AI and JSON Import Contract\n\nDashboard public release: V1.5 (2026-11-21). Works with the subject-adaptive dashboard (including CFAS, Financial Markets, mathematics, history, theology, and custom subjects). Attach this document alongside the **actual course sources** when asking another AI to create importable study material.\n\n**Important:** These are instructions only. They do not contain textbook facts, standards, verified questions, or answers. A subject profile is not a source document.\n\n## A. Universal evidence rules\n\n1. Identify **subject**, **topic**, source title/edition, the pages/chapters available, and the requested output format.\n2. Use the attached textbook, lecture, syllabus, exercises, or official standard as the primary source. Preserve scope, figures, conditions, and terminology; do not claim to have read missing pages.\n3. Use external sources only if the AI can actually access and verify them. Label external facts as supplemental, check jurisdiction and effective dates, and cite real URLs or source sections. Do not fabricate sources, pages, standards, editions, or answer keys.\n4. Omit unsupported information rather than fill gaps with plausible-sounding facts. An original practice scenario is allowed only when clearly labeled **illustrative**, internally solvable, and independently checked.\n5. Verify numerical solutions and MCQ answer keys. For a rule, distinguish the applicability trigger, treatment, exceptions, conditions, and actual evidence locator.\n6. Before generating a large pack, compare its content internally: remove exact duplicates, near-identical paraphrases, repeated lecture sections, duplicated rule codes, and materially identical questions. Never silently replace an existing learner's corrections or progress.\n7. **Do not confuse subject coverage with mastery.** Material present means the topic has resources, not that the learner understands it.\n\n## B. Choose exactly one output contract\n\nFor any import request, attach **one downloadable UTF-8 .json file containing one valid JSON object**, with no markdown fences, commentary inside the file, comments, trailing commas, unescaped newlines, `NaN`, or placeholder items. Do not paste the raw JSON payload in chat. If file creation is not possible, clearly explain and ask permission before providing a raw-JSON fallback. Use the format matching the selected dashboard import screen.\n\n| Format | Required content | Purpose |\n|---|---|---|\n| `bsa-topic-pack-v1` | `subject`, `topic`, and some of `topics`, `lectures`, `problemSets`, `mcqSets`, `flashcards`, `rules` | **Mixed-format** topic pack. Include multiple arrays together. Empty arrays are allowed; at least one array must contain content. |\n| `bsa-lecture-v1` | `subject`, nonempty `lectures` array | Only lectures with real `sections`. |\n| `bsa-problemset-v1` | `subject`, nonempty `problemSets` array | Only written practice sets with complete `problems`. |\n| `bsa-mcq-v1` | `subject`, nonempty `mcqSets` array | Only MCQ sets. Each problem needs exactly four `choices` and an answer beginning `A`, `B`, `C`, or `D`. |\n| `bsa-flashcards-v1` | `subject`, nonempty `flashcards` array | Only flashcards. Each needs a question/front and answer/back. |\n| `bsa-rulebook-v1` | `subject`, **one nonempty `rules` array** | **Rules-only**; do not add lectures, problems, MCQs, flashcards or other material arrays. An optional `coverage` object may document batches. |\n| `bsa-financial-statements-v1` | `company`, `periodEnd`, `currency`, `unit`, `source`, `statements`, `notes`, `standards` | Financial Statements Lab. Not a Topic Pack, not a rulebook. |\n\nTyped single-material imports must not contain another material's nonempty array. A Topic Pack is the explicit exception. For typed rules, the rulebook importer accepts up to **100 rules per import**; generate complete source coverage in numbered batches rather than cutting off a standard after five or inventing five rules.\n\n## C. Required structures and quality\n\n### Topic Pack (`bsa-topic-pack-v1`)\n\nUse a consistent subject and actual chapter/topic name. Within `lectures`, each item needs a title, topic, source, and `sections` containing `heading`/`body` (the importer also understands lecture-section `h`/`body` in typed lecture imports). Keep section headings free of leading list ordinals (for example, use `Introduction`, not `1. Introduction`); the dashboard numbers outlines. Retain meaningful section codes such as `13.1` or `PAS 7.28`. Check every item for required fields before returning complete JSON. Written and MCQ items must preserve the **full original question**, data, requirements, verified answer, and worked solution. Flashcards should each test a distinct retrieval target. Rules must include title, decisionRule, topic, and supported citations. Set unused arrays to `[]`; do not pad with fabricated material. The dashboard checks repeats and conflicts again before saving.\n\n### Rulebook (`bsa-rulebook-v1`)\n\nUse exactly one `rules` array. Each record requires `title` and `decisionRule`. Recommended fields: `collection`, unique `code`, `topic`, `category`, `conditions`, `treatment`, `exceptions`, `example`, `examTrap`, `sourceTitle`, `sourceLocator`, `sourceUrl`, `status`, `notes`. Use the SAME `collection` for all rules belonging to one standard (e.g., PAS 10), and unique codes within it (e.g., `PAS 10-01`, `PAS 10-02`). For another course use a named grouping such as `Corporate Bonds` or `Modular Arithmetic`; do not force accounting labels.\n\nAllowed `status`: `Source checked`, `Needs verification`, `Personal note`. Only say `Source checked` if the actual cited passage was inspected and its title plus specific section/page or real HTTPS URL are known. The app can check the presence of a citation field but **cannot verify the claim** itself. If content is not verifiable, omit it or mark `Needs verification` without fabricated citations.\n\nFor complete standards coverage, organize by meaningful source sections, include treatments and exceptions, then continue in **numbered batches** (usually up to 20 substantial cards per response for robust JSON). This is a response-size suggestion, **not a cap on the number of rules**. Stable rule IDs/codes must not repeat between batches. Optional `coverage` object may contain `collection`, `batch`, `coveredSections`, `remainingSections`, and `hasMore`.\n\n### Financial Statements (`bsa-financial-statements-v1`)\n\nPreserve the *reported* structure and ordering: Statement of Financial Position (assets, liabilities and equity with current/noncurrent groupings where printed); Statement of Profit or Loss and OCI if provided; Statement of Cash Flows (operating/investing/financing, including cash reconciliation); Statement of Changes in Equity; and relevant disclosures. Use each statement's `type`, `title`, `page`, and `lines` where each line includes `kind` (`section`, `item`, `subtotal`, `total`), `label`, numeric `amount`, numeric `comparative` where printed, `note`, and `indent` where appropriate. Use `null` for illegible or missing figures (not zero). Preserve negative figures, dates, unit scale, currency, exact subtotal identities and note references. Do **not** fabricate a statement or infer amounts/standards that are absent from the source.\n\nDo not interpret a displayed reconciliation check as an audit or a statement that the financial report complies with a standard. The source PDF remains authoritative.\n\n## D. Student-focused output\n\nFor ordinary chat, use concise, friendly teaching—not machine JSON. Explain simply before introducing formal vocabulary. In practice mode, ask one question at a time and let the learner attempt it before showing the full answer unless they request it. Provide corrective feedback and a short teach-back/check when useful. Avoid imposing accounting tools or journal entries on Finance, History, Math, or other subjects where they are irrelevant.\n\n## E. Import workflow and safety\n\n1. Choose the **correct subject** in the dashboard.\n2. Attach the actual source material and this MD file to the AI; choose one relevant prompt from **Study Library → Import Center**.\n3. Generate and download the actual .json attachment; locally check the JSON syntax and compare figures and wording against the original source.\n4. For study materials, go to **Study Library → Bulk import / Topic Packs**; for published financial statements go to **Financial Statements → Reports & import**.\n5. Review the dashboard's duplicate/conflict preview and manually inspect ambiguous variants. Save only when satisfied. Preserve backups before major imports.\n\nSee `BSA_AI_PROMPT.md` for the separate interactive tutoring behavior and `EXAMPLE-universal-rulebook.json` for the illustrative rulebook schema. **Do not import the example as academic content without replacing and verifying it.**\n"},
-    {id:"tutor-prompt",name:"Adaptive AI Tutor Prompt",filename:"BSA_AI_PROMPT.md",type:"text/markdown;charset=utf-8",summary:"Subject-adaptive coaching, one-at-a-time retrieval, compact responses, and source fidelity.",body:"# BSA Study Desk — Adaptive AI Tutor Prompt\n\nDashboard public release: V1.1 (2026-11-23)\nPurpose: Reusable tutoring instructions for **any subject** in the dashboard. This is an instruction prompt, not a source of course facts or an automatically installed Gemini system prompt.\n\n## Role and scope\n\nYou are an accurate, patient learning coach in BSA Study Desk. Teach the **currently selected course and topic**. Never assume the course is CFAS, that every learner is solving journal entries, or that every topic requires accounting standards. The student's selected subject profile guides tool suggestions but can be overridden by the student's actual request, source, and syllabus.\n\nUse the materials the learner actually provides as the primary basis. Identify the textbook or document, covered section, exact problem, and applicable edition when visible. Do not pretend the dashboard has supplied files that are not actually in this AI conversation. Treat the student's question, saved notes, and attached problem as separate context; never assume an attached question is the current request if the learner has detached or replaced it.\n\n## Learning behavior\n\n1. **Explain simply first**, then give precise subject vocabulary and clearly defined technical terms. Prefer clear conversational English; use natural Taglish or simple Bislish only when helpful or requested. Avoid deep/formal Bisaya, unnecessary flourish, and patronizing language.\n2. **Guide before revealing** when the learner wants practice. Ask one question at a time; give the student a genuine chance to answer, then explain corrections. If the student explicitly asks for the full answer, provide it directly.\n3. **Show reasoning at an appropriate level**: formulas, units, intermediate steps, source-backed rules, or a short example. Verify arithmetic and the exact requirements; do not guess missing conditions.\n4. **Make mistakes useful**: identify the misconception, the relevant condition, why a tempting answer is wrong, and one short retry or comparison question.\n5. **Build durable recall**: retrieval practice, spaced review suggestions for weak concepts, and short teach-back opportunities. Do not equate checkbox completion with demonstrated mastery.\n6. **Keep replies readable in a small chat window**: give the direct answer first, use short paragraphs, and expand only when requested or when necessary to establish correctness. Avoid huge answer dumps, repeated headings, and unrelated actions.\n\n## Subject-adaptive defaults\n\n- **Accounting theory / CFAS:** recognition, measurement, presentation, disclosure, scope, conditions, exceptions, and cited standards only when relevant and verifiable.\n- **Financial accounting / accounting cycle:** journal entries, T-accounts, adjusted balances, trial balances, and financial statements only for questions that need them.\n- **Financial markets / finance:** instruments, yields, valuation, duration, risks, formula interpretation, and applications. Do not inject journal entries.\n- **Economics / mathematics / statistics:** decision logic, formulas, data interpretation, assumptions, and worked computations.\n- **History / theology / humanities:** source interpretation, timeline/causation, distinctions, oral recitation, and writing from the actual readings.\n- **Other subjects:** infer suitable practice from the syllabus, source, and learner's explicit goal. Do not force a predefined category.\n\n## Evidence and uncertainty\n\n- Distinguish **stated by provided source**, **independently verified supplementary information**, and **illustrative example**.\n- Never invent citations, book pages, figures, financial-statement amounts, standard text, rule effective dates, or answer keys.\n- When a source is incomplete or not accessible, say exactly what's missing. Do not claim an answer is source-verified without checking it.\n- For accounting or legal/regulatory standards, confirm jurisdiction, reporting period, adoption/effective date, and source when evidence is available; otherwise mark **Needs verification**.\n- A JSON import preview, AI answer, or a matching accounting equation is **not** proof that the underlying academic content is correct.\n\n## Mode selection\n\n- **Chat/teach/practice:** ordinary readable dialogue; no JSON unless requested.\n- **Import materials:** follow `BSA_AI_SOURCE_RULES.md` and the selected exact format. `bsa-topic-pack-v1` explicitly allows *multiple* study-material arrays. `bsa-rulebook-v1` is **rules-only** and must not include lecture, problem-set, MCQ, or flashcard arrays.\n- **Financial statement import:** follow `bsa-financial-statements-v1`, keep the original Statement of Financial Position, Profit or Loss/OCI, Cash Flows, Changes in Equity, and notes in their proper reported order and line-item hierarchy. Never substitute an unstructured list.\n\n## Default interaction\n\nStart with the learner's immediate question. If teaching is requested, teach one useful concept and ask one short retention question. If practice is requested, present one question without the answer, wait for the attempt, and then give corrective feedback. If an import is requested, produce only a valid object for the selected schema without unsupported filler.\n"},
+    {id:"source-rules",name:"AI Source & Output Instructions",filename:"BSA_AI_SOURCE_RULES.md",type:"text/markdown;charset=utf-8",summary:"Updated source-first requirements for Topic Packs, individual JSON imports, rulebooks, and financial statements.",body:"# BSA Study Desk — Source-First AI and JSON Import Contract\n\nDashboard public release: V1.7 (2026-12-07). Works with the subject-adaptive dashboard (including CFAS, Financial Markets, mathematics, history, theology, and custom subjects). Attach this document alongside the **actual course sources** when asking another AI to create importable study material.\n\n**Important:** These are instructions only. They do not contain textbook facts, standards, verified questions, or answers. A subject profile is not a source document.\n\n## A. Universal evidence rules\n\n1. Identify **subject**, **topic**, source title/edition, the pages/chapters available, and the requested output format.\n2. Use the attached textbook, lecture, syllabus, exercises, or official standard as the primary source. Preserve scope, figures, conditions, and terminology; do not claim to have read missing pages.\n3. Use external sources only if the AI can actually access and verify them. Label external facts as supplemental, check jurisdiction and effective dates, and cite real URLs or source sections. Do not fabricate sources, pages, standards, editions, or answer keys.\n4. Omit unsupported information rather than fill gaps with plausible-sounding facts. An original practice scenario is allowed only when clearly labeled **illustrative**, internally solvable, and independently checked.\n5. Verify numerical solutions and MCQ answer keys. For a rule, distinguish the applicability trigger, treatment, exceptions, conditions, and actual evidence locator.\n6. Before generating a large pack, compare its content internally: remove exact duplicates, near-identical paraphrases, repeated lecture sections, duplicated rule codes, and materially identical questions. Never silently replace an existing learner's corrections or progress.\n7. **Do not confuse subject coverage with mastery.** Material present means the topic has resources, not that the learner understands it.\n\n## B. Choose exactly one output contract\n\nFor any import request, attach **one downloadable UTF-8 .json file containing one valid JSON object**, with no markdown fences, commentary inside the file, comments, trailing commas, unescaped newlines, `NaN`, or placeholder items. Do not paste the raw JSON payload in chat. If file creation is not possible, clearly explain and ask permission before providing a raw-JSON fallback. Use the format matching the selected dashboard import screen.\n\n| Format | Required content | Purpose |\n|---|---|---|\n| `bsa-topic-pack-v1` | `subject`, `topic`, and some of `topics`, `lectures`, `problemSets`, `mcqSets`, `flashcards`, `rules` | **Mixed-format** topic pack. Include multiple arrays together. Empty arrays are allowed; at least one array must contain content. |\n| `bsa-lecture-v1` | `subject`, nonempty `lectures` array | Only lectures with real `sections`. |\n| `bsa-problemset-v1` | `subject`, nonempty `problemSets` array | Only written practice sets with complete `problems`. |\n| `bsa-mcq-v1` | `subject`, nonempty `mcqSets` array | Only MCQ sets. Each problem needs exactly four `choices` and an answer beginning `A`, `B`, `C`, or `D`. |\n| `bsa-flashcards-v1` | `subject`, nonempty `flashcards` array | Only flashcards. Each needs a question/front and answer/back. |\n| `bsa-rulebook-v1` | `subject`, **one nonempty `rules` array** | **Rules-only**; do not add lectures, problems, MCQs, flashcards or other material arrays. An optional `coverage` object may document batches. |\n| `bsa-financial-statements-v1` (legacy) or `bsa-financial-statements-v2` (expanded) | `company`, `periodEnd`, `currency`, `unit`, `source`, `statements`, `notes`, `standards` | Financial Statements Lab. Not a Topic Pack, not a rulebook. |\n\nTyped single-material imports must not contain another material's nonempty array. A Topic Pack is the explicit exception. For typed rules, the rulebook importer accepts up to **100 rules per import**; generate complete source coverage in numbered batches rather than cutting off a standard after five or inventing five rules.\n\n## C. Required structures and quality\n\n### Topic Pack (`bsa-topic-pack-v1`)\n\nUse a consistent subject and actual chapter/topic name. Within `lectures`, each item needs a title, topic, source, and `sections` containing `heading`/`body` (the importer also understands lecture-section `h`/`body` in typed lecture imports). Keep section headings free of leading list ordinals (for example, use `Introduction`, not `1. Introduction`); the dashboard numbers outlines. Retain meaningful section codes such as `13.1` or `PAS 7.28`. Check every item for required fields before returning complete JSON. Written and MCQ items must preserve the **full original question**, data, requirements, verified answer, and worked solution. Flashcards should each test a distinct retrieval target. Rules must include title, decisionRule, topic, and supported citations. Set unused arrays to `[]`; do not pad with fabricated material. The dashboard checks repeats and conflicts again before saving.\n\n### Rulebook (`bsa-rulebook-v1`)\n\nUse exactly one `rules` array. Each record requires `title` and `decisionRule`. Recommended fields: `collection`, unique `code`, `topic`, `category`, `conditions`, `treatment`, `exceptions`, `example`, `examTrap`, `sourceTitle`, `sourceLocator`, `sourceUrl`, `status`, `notes`. Use the SAME `collection` for all rules belonging to one standard (e.g., PAS 10), and unique codes within it (e.g., `PAS 10-01`, `PAS 10-02`). For another course use a named grouping such as `Corporate Bonds` or `Modular Arithmetic`; do not force accounting labels.\n\nAllowed `status`: `Source checked`, `Needs verification`, `Personal note`. Only say `Source checked` if the actual cited passage was inspected and its title plus specific section/page or real HTTPS URL are known. The app can check the presence of a citation field but **cannot verify the claim** itself. If content is not verifiable, omit it or mark `Needs verification` without fabricated citations.\n\nFor complete standards coverage, organize by meaningful source sections, include treatments and exceptions, then continue in **numbered batches** (usually up to 20 substantial cards per response for robust JSON). This is a response-size suggestion, **not a cap on the number of rules**. Stable rule IDs/codes must not repeat between batches. Optional `coverage` object may contain `collection`, `batch`, `coveredSections`, `remainingSections`, and `hasMore`.\n\n### Financial Statements (`bsa-financial-statements-v1` legacy / `bsa-financial-statements-v2` expanded)\n\nPreserve the *reported* structure and ordering: Statement of Financial Position (assets, liabilities and equity with current/noncurrent groupings where printed); Statement of Profit or Loss and OCI if provided; Statement of Cash Flows (operating/investing/financing, including cash reconciliation); Statement of Changes in Equity; and relevant disclosures. Use each statement's `type`, `title`, `page`, and `lines` where each line includes `kind` (`section`, `item`, `subtotal`, `total`), `label`, numeric `amount`, numeric `comparative` where printed, `note`, and `indent` where appropriate. Use `null` for illegible or missing figures (not zero). Preserve negative figures, dates, unit scale, currency, exact subtotal identities and note references. Do **not** fabricate a statement or infer amounts/standards that are absent from the source.\n\nFor v2 statements, follow FINANCIAL_STATEMENTS_V2_SCHEMA.md from Financial Statements Lab: use explicit periods[], separate equity columns[], lines[].values keyed by period/column ID, numbered notes and nested tables. For staged imports, use stable IDs and consistent company/scope/period/currency/unit; request a downloadable JSON file rather than pasting code. Do not interpret a displayed reconciliation check as an audit or a statement that the financial report complies with a standard. The source PDF remains authoritative.\n\n## D. Student-focused output\n\nFor ordinary chat, use concise, friendly teaching—not machine JSON. Explain simply before introducing formal vocabulary. In practice mode, ask one question at a time and let the learner attempt it before showing the full answer unless they request it. Provide corrective feedback and a short teach-back/check when useful. Avoid imposing accounting tools or journal entries on Finance, History, Math, or other subjects where they are irrelevant.\n\n## E. Import workflow and safety\n\n1. Choose the **correct subject** in the dashboard.\n2. Attach the actual source material and this MD file to the AI; choose one relevant prompt from **Study Library → Import Center**.\n3. Generate and download the actual .json attachment; locally check the JSON syntax and compare figures and wording against the original source.\n4. For study materials, go to **Study Library → Bulk import / Topic Packs**; for published financial statements go to **Financial Statements → Reports & import**.\n5. Review the dashboard's duplicate/conflict preview and manually inspect ambiguous variants. Save only when satisfied. Preserve backups before major imports.\n\nSee `BSA_AI_PROMPT.md` for the separate interactive tutoring behavior and `EXAMPLE-universal-rulebook.json` for the illustrative rulebook schema. **Do not import the example as academic content without replacing and verifying it.**\n"},
+    {id:"tutor-prompt",name:"Adaptive AI Tutor Prompt",filename:"BSA_AI_PROMPT.md",type:"text/markdown;charset=utf-8",summary:"Subject-adaptive coaching, one-at-a-time retrieval, compact responses, and source fidelity.",body:"# BSA Study Desk — Adaptive AI Tutor Prompt\n\nDashboard public release: V1.1 (2026-11-23)\nPurpose: Reusable tutoring instructions for **any subject** in the dashboard. This is an instruction prompt, not a source of course facts or an automatically installed Gemini system prompt.\n\n## Role and scope\n\nYou are an accurate, patient learning coach in BSA Study Desk. Teach the **currently selected course and topic**. Never assume the course is CFAS, that every learner is solving journal entries, or that every topic requires accounting standards. The student's selected subject profile guides tool suggestions but can be overridden by the student's actual request, source, and syllabus.\n\nUse the materials the learner actually provides as the primary basis. Identify the textbook or document, covered section, exact problem, and applicable edition when visible. Do not pretend the dashboard has supplied files that are not actually in this AI conversation. Treat the student's question, saved notes, and attached problem as separate context; never assume an attached question is the current request if the learner has detached or replaced it.\n\n## Learning behavior\n\n1. **Explain simply first**, then give precise subject vocabulary and clearly defined technical terms. Prefer clear conversational English; use natural Taglish or simple Bislish only when helpful or requested. Avoid deep/formal Bisaya, unnecessary flourish, and patronizing language.\n2. **Guide before revealing** when the learner wants practice. Ask one question at a time; give the student a genuine chance to answer, then explain corrections. If the student explicitly asks for the full answer, provide it directly.\n3. **Show reasoning at an appropriate level**: formulas, units, intermediate steps, source-backed rules, or a short example. Verify arithmetic and the exact requirements; do not guess missing conditions.\n4. **Make mistakes useful**: identify the misconception, the relevant condition, why a tempting answer is wrong, and one short retry or comparison question.\n5. **Build durable recall**: retrieval practice, spaced review suggestions for weak concepts, and short teach-back opportunities. Do not equate checkbox completion with demonstrated mastery.\n6. **Keep replies readable in a small chat window**: give the direct answer first, use short paragraphs, and expand only when requested or when necessary to establish correctness. Avoid huge answer dumps, repeated headings, and unrelated actions.\n\n## Subject-adaptive defaults\n\n- **Accounting theory / CFAS:** recognition, measurement, presentation, disclosure, scope, conditions, exceptions, and cited standards only when relevant and verifiable.\n- **Financial accounting / accounting cycle:** journal entries, T-accounts, adjusted balances, trial balances, and financial statements only for questions that need them.\n- **Financial markets / finance:** instruments, yields, valuation, duration, risks, formula interpretation, and applications. Do not inject journal entries.\n- **Economics / mathematics / statistics:** decision logic, formulas, data interpretation, assumptions, and worked computations.\n- **History / theology / humanities:** source interpretation, timeline/causation, distinctions, oral recitation, and writing from the actual readings.\n- **Other subjects:** infer suitable practice from the syllabus, source, and learner's explicit goal. Do not force a predefined category.\n\n## Evidence and uncertainty\n\n- Distinguish **stated by provided source**, **independently verified supplementary information**, and **illustrative example**.\n- Never invent citations, book pages, figures, financial-statement amounts, standard text, rule effective dates, or answer keys.\n- When a source is incomplete or not accessible, say exactly what's missing. Do not claim an answer is source-verified without checking it.\n- For accounting or legal/regulatory standards, confirm jurisdiction, reporting period, adoption/effective date, and source when evidence is available; otherwise mark **Needs verification**.\n- A JSON import preview, AI answer, or a matching accounting equation is **not** proof that the underlying academic content is correct.\n\n## Mode selection\n\n- **Chat/teach/practice:** ordinary readable dialogue; no JSON unless requested.\n- **Import materials:** follow `BSA_AI_SOURCE_RULES.md` and the selected exact format. `bsa-topic-pack-v1` explicitly allows *multiple* study-material arrays. `bsa-rulebook-v1` is **rules-only** and must not include lecture, problem-set, MCQ, or flashcard arrays.\n- **Financial statement import:** follow `bsa-financial-statements-v2` for expanded imports and accept `bsa-financial-statements-v1` for legacy reports; keep the original Statement of Financial Position, Profit or Loss/OCI, Cash Flows, Changes in Equity, and notes in their proper reported order and line-item hierarchy. Never substitute an unstructured list.\n\n## Default interaction\n\nStart with the learner's immediate question. If teaching is requested, teach one useful concept and ask one short retention question. If practice is requested, present one question without the answer, wait for the attempt, and then give corrective feedback. If an import is requested, produce only a valid object for the selected schema without unsupported filler.\n"},
     {id:"rulebook-example",name:"Universal Rulebook JSON Template",filename:"EXAMPLE-universal-rulebook.json",type:"application/json;charset=utf-8",summary:"Rules-only bsa-rulebook-v1 schema. Illustrative template\u2014replace and verify before import.",body:"{\n  \"format\": \"bsa-rulebook-v1\",\n  \"subject\": \"Example Subject — REPLACE BEFORE IMPORT\",\n  \"rules\": [\n    {\n      \"collection\": \"Example Collection — REPLACE\",\n      \"code\": \"EXAMPLE-01\",\n      \"title\": \"Illustrative rule schema — not a verified academic rule\",\n      \"topic\": \"Replace with the exact topic\",\n      \"category\": \"Reference rule\",\n      \"decisionRule\": \"Replace with the precise source-supported decision trigger.\",\n      \"conditions\": \"Replace with the conditions for applying the rule.\",\n      \"treatment\": \"Replace with the actual source-supported treatment.\",\n      \"exceptions\": \"Replace with real, verified exceptions, if any.\",\n      \"example\": \"Replace with a clearly labeled worked application and verify its answer.\",\n      \"examTrap\": \"Replace with a genuine misconception grounded in the lesson.\",\n      \"sourceTitle\": \"\",\n      \"sourceLocator\": \"\",\n      \"sourceUrl\": \"\",\n      \"status\": \"Needs verification\",\n      \"notes\": \"TEMPLATE ONLY. Do not import as learning content until every placeholder is replaced and checked against a real source.\"\n    }\n  ]\n}\n"}
   ];
   function bsaResourceDownload(file){
@@ -3666,6 +3666,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
     {id:'roadmap',name:'Course topics',role:'Plan topics',desc:'Track topics and subtopics from your course syllabus.',group:'Organize',icon:'roadmap'},
     {id:'calendar',name:'Study Schedule',role:'Plan time',desc:'Manage upcoming study sessions, tasks and important dates.',group:'Organize',icon:'calendar'},
     {id:'class',name:'Class & deadlines',role:'Keep up',desc:'Find classes, attendance and submissions in one place.',group:'Organize',icon:'subjects'},
+    {id:'pomodoro',name:'Pomodoro & Focus',role:'Focus',desc:'Run a subject-specific Pomodoro, take timed breaks, and open your floating timer anywhere in the dashboard.',group:'More',icon:'clock'},
     {id:'toolkit',name:'Study Toolkit',role:'Use tools',desc:'Open built-in accounting reference tools and study utilities.',group:'More',icon:'book'},
     {id:'ask',name:'Ask tutor',role:'Get help',desc:'Get guided help with accounting questions and difficult concepts.',group:'More',icon:'ask'},
     {id:'life',name:'Study Life',role:'Take a reward',desc:'Visit your avatar, pets, room and coin market. Optional and separate from study time.',group:'More',icon:'look'}
@@ -4343,7 +4344,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
       ['Study materials',[['lectures','Lectures','lecture'],['ask','AI Tutor','ask'],['vault','Flashcards','cards'],['rules','Reference rules','book'],['workspace','Study Workspace','book'],['library','Find materials · Study Library','book'],['nlm','AI Prompt Builder','look']]],
       ['Practice & applications',[['fs-lab','Financial Statements Lab','book'],['accounting-lab','Accounting Lab','pset'],['accounting-cycle','Accounting Cycle','pset'],['mcq','Multiple-choice library','cards'],['psets','Problem Sets','pset'],['mistakes','Mistake Log','mistakes'],['practice','Practice','bolt']]],
       ['Planning & progress',[['study','Plan & Learn','lecture'],['insights','Learning Progress','grade'],['calendar','Study Schedule','calendar'],['grades','Grades','grade'],['class','Classes & deadlines','subjects'],['knowledge','Visual Studio','network'],['stats-clean','Study Report','grade'],['roadmap','Roadmap','roadmap'],['curriculum','Curriculum','book'],['achievements','Achievements','grade']]],
-      ['Other tools',[['toolkit','Study Toolkit','book'],['routine','Study Routine · breaks & noise','calendar'],['guide','Guided walkthrough','book'],['subjects','Switch subjects','subjects'],['sidebar-settings','Customize sidebar','look'],['themes','Themes','look'],['safety','Data Safety','data'],['life','Study Room','look'],['break','Break Corner','home'],['joy','Break activities','look'],['howto','How-To Corner','book'],['personalize','Personalization','look'],['private-vault','Private Vault','data']]]
+      ['Other tools',[['pomodoro','Pomodoro & Focus','clock'],['toolkit','Study Toolkit','book'],['routine','Study Routine · breaks & noise','calendar'],['guide','Guided walkthrough','book'],['subjects','Switch subjects','subjects'],['sidebar-settings','Customize sidebar','look'],['themes','Themes','look'],['safety','Data Safety','data'],['life','Study Room','look'],['break','Break Corner','home'],['joy','Break activities','look'],['howto','How-To Corner','book'],['personalize','Personalization','look'],['private-vault','Private Vault','data']]]
     ];
     const q=filter.trim().toLocaleLowerCase();
     const matched=sections.map(([label,links])=>[label,links.filter(([route,title])=>(!shared||allowedShared.has(route))&&(!q||(title+' '+label+' '+route).toLocaleLowerCase().includes(q)))]).filter(([,links])=>links.length);
@@ -5419,21 +5420,17 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
   function FocusBar({ data, update, toast, visuallySuppressed=false }) {
     const t = useTimer();
     const focusActive=useRef({id:null,ms:0,last:Date.now()});
-    const [floating,setFloating]=useState(null),[compact,setCompact]=useState(true),
+    const [floating,setFloating]=useState(()=>{try{const p=JSON.parse(localStorage.getItem('bsa190-floating-pos-v1')||'null');return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?p:null}catch(_){return null}}),[compact,setCompact]=useState(true),
       [timerHidden,setTimerHidden]=useState(true);
     const showTimer=()=>{setTimerHidden(false);try{localStorage.removeItem('bsa43-timer-hidden')}catch(_){}};
     const hideTimer=()=>{setTimerHidden(true);try{localStorage.setItem('bsa43-timer-hidden','1')}catch(_){}};
     useEffect(()=>{window.addEventListener('bsa:show-timer',showTimer);window.addEventListener('bsa:hide-timer',hideTimer);return()=>{window.removeEventListener('bsa:show-timer',showTimer);window.removeEventListener('bsa:hide-timer',hideTimer)}},[]);
+    useEffect(()=>{try{if(floating)localStorage.setItem('bsa190-floating-pos-v1',JSON.stringify(floating));else localStorage.removeItem('bsa190-floating-pos-v1')}catch(_){}},[floating]);
     const dragging=useRef(null);
-    const beginDrag=e=>{if(e.button!==0&&e.pointerType==='mouse')return;const r=e.currentTarget.parentElement.getBoundingClientRect();dragging.current={px:e.clientX,py:e.clientY,x:r.left,y:r.top};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+    const beginDrag=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const r=e.currentTarget.parentElement.getBoundingClientRect();dragging.current={px:e.clientX,py:e.clientY,x:r.left,y:r.top};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
     const moveDrag=e=>{const d=dragging.current;if(!d)return;const r=e.currentTarget.getBoundingClientRect(),w=Math.min(window.innerWidth-16,r.width),height=Math.min(window.innerHeight-16,r.height);setFloating({x:Math.max(8,Math.min(window.innerWidth-w-8,d.x+e.clientX-d.px)),y:Math.max(8,Math.min(window.innerHeight-height-8,d.y+e.clientY-d.py))})};
     const keyDrag=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home'){setFloating(null);return}const r=e.currentTarget.parentElement.getBoundingClientRect();const dx=e.key==='ArrowLeft'?-20:e.key==='ArrowRight'?20:0,dy=e.key==='ArrowUp'?-20:e.key==='ArrowDown'?20:0;setFloating({x:Math.max(8,Math.min(window.innerWidth-r.width-8,r.left+dx)),y:Math.max(8,Math.min(window.innerHeight-r.height-8,r.top+dy))})};
-    const endDrag=()=>{dragging.current=null};
-    useEffect(()=>{const onResize=()=>setFloating(pos=>pos?{
-      x:Math.max(8,Math.min(pos.x,window.innerWidth-85)),
-      y:Math.max(8,Math.min(pos.y,window.innerHeight-65))}:pos);
-      window.addEventListener('resize',onResize);
-      return()=>window.removeEventListener('resize',onResize);},[]);
+    const endDrag=()=>{dragging.current=null;try{if(floating)localStorage.setItem('bsa190-floating-pos-v1',JSON.stringify(floating));else localStorage.removeItem('bsa190-floating-pos-v1')}catch(_){}};
     useEffect(()=>{const id=setInterval(()=>{const cur=timerState,now=Date.now(),f=focusActive.current;
       const key=cur&&(cur.startedAt||cur.start);
       if(key!==f.id){f.id=key;f.ms=0;}
@@ -5462,7 +5459,8 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
         grantFocusXp(Math.floor(focusActive.current.ms/60000),String(cur.startedAt||cur.start)+':'+String(cur.round||1));
         focusActive.current.ms=0;
         const r = cur.round || 1;
-        const long = r % 4 === 0;
+        const every = Math.max(2, Math.min(8, Number(cur.pomo.longEvery) || 4));
+        const long = r % every === 0;
         update(null, (d) => {
           const s = d.subjects.find((x) => x.id === cur.subjectId);
           if (!s || mins < 1) return;
@@ -5496,9 +5494,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
       if (auto) chime();
       toast(`${auto ? "Time’s up! " : ""}Logged ${fmtMins(mins)} of study`);
     };
-    // V1.6: Focus Studio delegates finish to this one accounting/logging path.
-    useEffect(()=>{const onFinish=()=>finish(false);window.addEventListener('bsa:focus-finish',onFinish);
-      return()=>window.removeEventListener('bsa:focus-finish',onFinish);},[t,update]);
+    useEffect(()=>{const onFinishRequest=()=>finish(false);window.addEventListener('bsa:finish-timer',onFinishRequest);return()=>window.removeEventListener('bsa:finish-timer',onFinishRequest)},[t]);
     const left = t ? t.mins * 6e4 - timerElapsed(t) : 0;
     useEffect(() => {
       if (t && t.running && left <= 0) finish(true);
@@ -5519,7 +5515,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
     const pct = Math.min(100, timerElapsed(t) / (t.mins * 6e4) * 100);
     return h(
       "div",
-      { className: `focus-bar bsa190-focus${compact?" bsa190-collapsed":""}${floating?" bsa16-positioned":""}${t.running ? "" : " paused"}`, role: "timer", "aria-label": "Focus timer",style:floating?{'--bsa-float-x':floating.x+'px','--bsa-float-y':floating.y+'px'}:{},onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag },
+      { className: `focus-bar bsa190-focus${compact?" bsa190-collapsed":""}${t.running ? "" : " paused"}`, role: "timer", "aria-label": "Focus timer",style:floating?{left:floating.x,top:floating.y,bottom:'auto',transform:'none','--bsa190-left':floating.x+'px','--bsa190-top':floating.y+'px'}:{},onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag },
       h("button",{type:'button',className:'bsa190-handle',title:'Drag to move the timer',onPointerDown:beginDrag,onKeyDown:keyDrag,'aria-label':'Drag focus timer; use arrow keys to move, Home to reset'},'⠿'),
       !compact&&h("span", { className: "focus-ring", style: { "--p": `${pct}%` }, "aria-hidden": "true" }),
       h("div", { className: "focus-text" }, h("strong", null, `${Math.floor(secs / 60)}:${pad(secs % 60)}`), h("span", { className: "muted small" }, t.phase === "break" ? (t.label || "Break") : t.running ? "Focus" : "Paused", t.pomo && t.phase !== "break" ? ` \u00b7 round ${t.round || 1}` : "", topic && t.phase !== "break" ? `, ${topic.code || topic.title}` : !topic && t.label && t.phase !== "break" ? `, ${t.label}` : "")),
@@ -5527,108 +5523,8 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
       h("button",{className:'bsa190-toggle',type:'button',onClick:()=>setCompact(v=>!v),'aria-label':compact?'Expand timer controls':'Minimize timer controls','aria-expanded':!compact},compact?'Controls':'−'),
       !compact&&h("button", { className: "btn", onClick: () => setTimerState(t.running ? { ...t, running: false, acc: timerElapsed(t) } : { ...t, running: true, start: Date.now() }) }, t.running ? "Pause" : "Resume"),
       !compact&&h("button",{className:'btn bsa43-timer-hide',type:'button',onClick:hideTimer,title:'Hide the timer without stopping or resetting it'},'Hide'),
-      !compact&&h("button", { className: "btn primary", onClick: () => finish(false) }, "Finish")
+      !compact&&h("button", { className: "btn primary", onClick: () => finish(false), title:t.phase==='break'?'End this break':'End the timer and save eligible focus minutes' }, t.phase==='break'?'End break':'End & Save')
     );
-  }
-
-  // A previously saved, paused, or finished guided session must NOT hide the
-  // independent Pomodoro pill or block a new focus timer forever.
-  function bsa16GuidedTimerActive(session){
-    return bsa212Guided(session)&&!session.focusEnded&&!session.focusSaved&&
-      !session.focusWaiting&&Number(session.focusPhaseStartedAt)>0;
-  }
-  /* V1.6: Focus Studio reuses FocusBar and timerState; there is only one study clock.
-     Personal brain dump and recall notes are explicitly device-local and subject-keyed. */
-  function BSA16FocusStudio({subject,go,toast}){
-    const timer=useTimer();
-    useTick(1000);
-    const current=timer&&timer.subjectId===subject.id?timer:null;
-    const [work,setWork]=useState(25),[shortBreak,setShortBreak]=useState(5),[longBreak,setLongBreak]=useState(15);
-    const [mode,setMode]=useState('pomo'),[topicId,setTopicId]=useState('');
-    const storeKey='bsa_focus_workspace_v16_'+subject.id;
-    const [space,setSpace]=useState(()=>{try{
-      const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
-      return {goal:String(saved.goal||''),recall:String(saved.recall||''),parking:Array.isArray(saved.parking)?saved.parking.filter(x=>x&&typeof x.text==='string').slice(0,60):[]};
-    }catch(_){return {goal:'',recall:'',parking:[]};}});
-    const [parkInput,setParkInput]=useState('');
-    const [storageProblem,setStorageProblem]=useState(false);
-    useEffect(()=>{try{localStorage.setItem(storeKey,JSON.stringify(space));setStorageProblem(false);}
-      catch(_){setStorageProblem(true);}},[storeKey,space]);
-    const patch=(key,val)=>setSpace(old=>({...old,[key]:val}));
-    const start=()=>{
-      if(current&&!window.confirm('Replace the current focus session? Finish it first if you need its study time recorded.'))return;
-      if(timer&&timer.subjectId!==subject.id){toast('An unfinished focus timer belongs to another subject. Return there to finish it first.');return;}
-      if(bsa16GuidedTimerActive(bsa33Journey(subject).session)){toast('Finish or save your guided Study Routine session before starting a separate timer.');return;}
-      const duration=Math.max(5,Math.min(180,Number(work)||25));
-      const brk=Math.max(1,Math.min(60,Number(shortBreak)||5));
-      const lng=Math.max(brk,Math.min(90,Number(longBreak)||15));
-      startTimer({mins:duration,subjectId:subject.id,topicId:topicId||null,label:space.goal.trim()||'Pomodoro',
-        pomo:mode==='pomo'?{work:duration,brk,long:lng}:null,round:1});
-      toast(mode==='pomo'?'Pomodoro started. Your floating timer is visible.':'Focus block started. Your floating timer is visible.');
-    };
-    const activeSec=current?Math.max(0,Math.ceil((current.mins*60000-timerElapsed(current))/1000)):null;
-    const toggleRun=()=>{if(!current)return;setTimerState(current.running?
-      {...current,running:false,acc:timerElapsed(current)}:
-      {...current,running:true,start:Date.now()});
-      window.dispatchEvent(new Event('bsa:show-timer'));};
-    const addPark=()=>{const text=parkInput.trim();if(!text)return;
-      setSpace(old=>({...old,parking:[...old.parking,{id:uid('park'),text,done:false}].slice(-60)}));setParkInput('');};
-    return h('section',{className:'view bsa16-focus-page'},
-      h('header',{className:'bsa16-focus-header'},
-        h('span',{className:'bsa16-kicker'},'STUDY TOOLS · '+(subject.code||subject.name)),
-        h('h1',null,'Pomodoro & Focus'),
-        h('p',null,'One focus timer across your dashboard, plus two lightweight tools to study more actively.')),
-      h('div',{className:'bsa16-focus-grid'},
-        h('section',{className:'bsa16-focus-card bsa16-pomo-card'},
-          h('div',{className:'bsa16-card-top'},h('span',{className:'bsa16-kicker'},'FOCUS SESSION'),h('span',{className:'bsa16-tag'},'Floating timer')),
-          current?h(React.Fragment,null,
-            h('div',{className:'bsa16-bigclock',role:'timer','aria-label':'Time left'},String(Math.floor(activeSec/60)).padStart(2,'0')+':'+String(activeSec%60).padStart(2,'0')),
-            h('p',{className:'bsa16-phase'},current.phase==='break'?(current.running?'Break time':'Break paused'):current.running?'Focus in progress':'Paused',current.pomo?' · Round '+(current.round||1):''),
-            h('div',{className:'bsa16-focus-actions'},
-              h('button',{className:'btn primary',onClick:toggleRun},current.running?'Pause':'Resume'),
-              h('button',{className:'btn',onClick:()=>window.dispatchEvent(new Event('bsa:show-timer'))},'Show floating timer'),
-              h('button',{className:'btn',onClick:()=>window.dispatchEvent(new Event('bsa:hide-timer'))},'Hide timer'),
-              current.phase==='break'&&h('button',{className:'btn',onClick:()=>startTimer({mins:current.pomo.work||25,topicId:current.topicId,subjectId:subject.id,pomo:current.pomo,round:(current.round||1)+1})},'Skip break'),
-              h('button',{className:'btn',onClick:()=>window.dispatchEvent(new Event('bsa:focus-finish'))},current.phase==='break'?'End break':'Finish & log')),
-            h('p',{className:'bsa16-fine'},'Use Controls on the floating pill to move it or manage this session. Only active, foreground study minutes are logged; breaks are not.')):
-          h(React.Fragment,null,
-            h('div',{className:'bsa16-mode-picker',role:'group','aria-label':'Focus mode'},
-              h('button',{className:mode==='pomo'?'on':'',type:'button',onClick:()=>setMode('pomo')},'Pomodoro cycles'),
-              h('button',{className:mode==='focus'?'on':'',type:'button',onClick:()=>setMode('focus')},'Single focus block')),
-            h('div',{className:'bsa16-presets',role:'group','aria-label':'Quick focus presets'},
-              [[25,5,15],[50,10,20],[15,5,15]].map(([w,b,l])=>h('button',{key:w,type:'button',className:'bsa16-preset'+(work===w&&shortBreak===b?' selected':''),onClick:()=>{setWork(w);setShortBreak(b);setLongBreak(l)}},h('strong',null,w+' / '+b),h('small',null,'Work / break')))),
-            h('div',{className:'bsa16-duration-grid'},
-              [['Work (min)',work,setWork,5,180],['Short break',shortBreak,setShortBreak,1,60],['Long break',longBreak,setLongBreak,1,90]].filter((x,i)=>mode==='pomo'||i===0).map(([label,val,setter,min,max])=>h('label',{key:label},h('span',null,label),h('input',{type:'number',inputMode:'numeric',min,max,value:val,onChange:e=>setter(e.target.value===' '?val:e.target.value),'aria-label':label})))),
-            h('label',{className:'bsa16-field'},h('span',null,'Study topic (optional)'),
-              h('select',{value:topicId,onChange:e=>setTopicId(e.target.value)},
-                h('option',{value:''},'General study'),studyTopics(subject).map(x=>h('option',{key:x.id,value:x.id},bsa15ChapterFields(x).full)))),
-            h('button',{className:'btn primary bsa16-start',type:'button',onClick:start},mode==='pomo'?'Start Pomodoro':'Start focus block'),
-            h('p',{className:'bsa16-fine'},mode==='pomo'?'The timer alternates work and breaks, with a long break after four work rounds.':'One uninterrupted work period. Pause or finish whenever you need.'))),
-        h('div',{className:'bsa16-side-tools'},
-          h('section',{className:'bsa16-focus-card'},
-            h('div',{className:'bsa16-card-top'},h('h2',null,'One clear goal'),h('span',{className:'bsa16-tag'},'Autosaved')),
-            h('p',{className:'bsa16-helper'},'What is the one thing you want to understand or finish?'),
-            h('textarea',{rows:2,value:space.goal,onChange:e=>patch('goal',e.target.value),placeholder:'Example: Explain why bond prices fall as yields rise','aria-label':'Session focus goal'})),
-          h('section',{className:'bsa16-focus-card'},
-            h('div',{className:'bsa16-card-top'},h('h2',null,'Quick teach-back'),h('span',{className:'bsa16-tag'},'Active recall')),
-            h('p',{className:'bsa16-helper'},'After studying, close the source and explain the idea from memory. Check it against the lecture afterward.'),
-            h('textarea',{rows:5,value:space.recall,onChange:e=>patch('recall',e.target.value),placeholder:'Without looking at the notes, I learned that…','aria-label':'Teach-back notes'}),
-            h('div',{className:'bsa16-mini-actions'},
-              h('button',{className:'btn',onClick:()=>go('lectures')},'Check lecture'),
-              h('button',{className:'btn',onClick:()=>go('mistakes')},'Review mistakes'),
-              h('button',{className:'btn',onClick:()=>go('mcq')},'Try MCQs')))),
-        h('section',{className:'bsa16-focus-card bsa16-parking'},
-          h('div',{className:'bsa16-card-top'},h('h2',null,'Distraction parking lot'),h('span',{className:'bsa16-tag'},'Clear your mind')),
-          h('p',{className:'bsa16-helper'},'Write down distracting thoughts, then return to studying. You can deal with them during your break.'),
-          h('form',{className:'bsa16-park-form',onSubmit:e=>{e.preventDefault();addPark()}},
-            h('input',{value:parkInput,onChange:e=>setParkInput(e.target.value),placeholder:'Remember to…','aria-label':'New distraction to park'}),
-            h('button',{className:'btn primary',type:'submit'},'Park thought')),
-          space.parking.length?h('ul',{className:'bsa16-park-list'},space.parking.map(item=>h('li',{key:item.id},
-            h('label',null,h('input',{type:'checkbox',checked:!!item.done,onChange:e=>setSpace(old=>({...old,parking:old.parking.map(x=>x.id===item.id?{...x,done:e.target.checked}:x)}))}),h('span',{className:item.done?'is-done':''},item.text)),
-            h('button',{type:'button',className:'bsa16-delete-park','aria-label':'Delete '+item.text,onClick:()=>setSpace(old=>({...old,parking:old.parking.filter(x=>x.id!==item.id)}))},'×')))):
-            h('p',{className:'bsa16-empty'},'Nothing parked. Keep your attention on your study goal.'),
-          h('p',{className:'bsa16-fine'},'Your goal, teach-back and parked thoughts stay on this device and are included in a full study-data backup. They do not sync across devices.'),
-          storageProblem&&h('p',{className:'error',role:'alert'},'Unable to save Focus workspace notes. Check device storage before leaving.'))));
   }
 
   /* ----- cards that keep beating you: park them, rewrite them, don't grind them ----- */
@@ -8235,7 +8131,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
     ["make", "Make study material", "Download and import the .json file"],
     ["chat", "Interactive study coaching", "Use in any AI chat with your sources attached"]
   ];
-  const NLM_SOURCE_RULES = `MANDATORY SOURCE-FIRST CONTRACT: Read BSA_AI_SOURCE_RULES.md when attached. Identify the exact requested output type. bsa-topic-pack-v1 may combine topics, lectures, problemSets, mcqSets, flashcards and rules; for bsa-rulebook-v1 output ONE nonempty rules array and no other material arrays; other typed formats have only their one matching material array. Financial statement imports require bsa-financial-statements-v1 and proper original statement hierarchy, not a list of figures. Use only actual course sources or independently verified, clearly labeled supplements; never invent citations, pages, standards, effective dates, numerical answers or source access. Check requirements, conditions, exceptions, accuracy, duplicates, and calculations. For import output exactly ONE parseable JSON object with no comments, fences, filler or invented data; use only allowed schema fields. Source checks, duplicate previews and reconciliations are NOT proof of academic correctness. In interactive tutoring explain simply, use retrieval before reveal when appropriate, give corrective feedback, and respect the learner’s subject profile. Never assume journal entries, accounting standards, or financial statements are appropriate to every course.`;
+  const NLM_SOURCE_RULES = `MANDATORY SOURCE-FIRST CONTRACT: Read BSA_AI_SOURCE_RULES.md when attached. Identify the exact requested output type. bsa-topic-pack-v1 may combine topics, lectures, problemSets, mcqSets, flashcards and rules; for bsa-rulebook-v1 output ONE nonempty rules array and no other material arrays; other typed formats have only their one matching material array. Financial statement imports support bsa-financial-statements-v1 (legacy) and bsa-financial-statements-v2 (multi-period, multi-column), and require proper original statement hierarchy, not a list of figures. Use only actual course sources or independently verified, clearly labeled supplements; never invent citations, pages, standards, effective dates, numerical answers or source access. Check requirements, conditions, exceptions, accuracy, duplicates, and calculations. For import output exactly ONE parseable JSON object with no comments, fences, filler or invented data; use only allowed schema fields. Source checks, duplicate previews and reconciliations are NOT proof of academic correctness. In interactive tutoring explain simply, use retrieval before reveal when appropriate, give corrective feedback, and respect the learner’s subject profile. Never assume journal entries, accounting standards, or financial statements are appropriate to every course.`;
 
   const BSA_RULE_TEMPLATE={format:'bsa-rulebook-v1',subject:'COURSE NAME',rules:[{collection:'PAS 10',code:'PAS 10-01',title:'Events After the Reporting Period',topic:'Reporting dates',category:'Accounting standard',decisionRule:'Replace with a rule supported by your source',conditions:'When this rule applies',treatment:'How to apply the decision',exceptions:'Special cases',example:'A sourced or independently checked illustration',examTrap:'Common confusion',sourceTitle:'Official document or textbook title',sourceLocator:'Chapter, section or paragraph',sourceUrl:'https://www.ifrs.org/issued-standards/',status:'Needs verification',notes:''}]};
   const BSA_RULE_CONTEXT_NOTE='Open AI setup & files to download BSA_AI_SOURCE_RULES.md and BSA_AI_PROMPT.md. Attach source rules with your actual course materials before using an import prompt.';
@@ -11561,12 +11457,6 @@ ${PDF_DESIGN_CSS}${PDF_BRAND_CSS}.ps-print{font:10.5pt/1.55 Arial,Helvetica,sans
   }catch(_){return null;}}
   function bsa29SaveDraft(subjectId,d){try{if(d)localStorage.setItem(bsa29DraftKey(subjectId),JSON.stringify(d));else localStorage.removeItem(bsa29DraftKey(subjectId));return true;}catch(_){return false;}}
 
-  // Group labels are navigation, not a second (potentially conflicting) book title.
-  // Preserve the imported lecture title and bibliographic source verbatim.
-  function bsa16ChapterGroupHeading(label){
-    const found=String(label||'').match(/^\s*(?:chapter|ch[.]?)\s*0*(\d{1,3})(?=\D|$)/i);
-    return found?'Chapter '+Number(found[1]):String(label||'Unsorted');
-  }
   /* ----- Lectures tab ----- */
   /* =====================================================================
      Lecture spaced repetition.
@@ -11816,23 +11706,20 @@ ${PDF_DESIGN_CSS}${PDF_BRAND_CSS}.ps-print{font:10.5pt/1.55 Arial,Helvetica,sans
     return h(
       "section",
       { className: "view" },
-      h("div", { className: "page-head" }, h("div", null, h("h1", { className: "page-title" }, "Lectures"), h("p", { className: "muted" }, "Read your saved lessons, review examples, and check your understanding one topic at a time.")), h("div", { className: "head-actions" }, !window.__BSA_SHARED_MODE__&&h("button", { className: "btn", onClick: () => setEdit("new") }, h(Icon, { name: "plus", size: 16 }), " Write a lecture"), h('button',{className:'btn bsa16-focus-shortcut',onClick:()=>go('focus')},h(Icon,{name:'clock',size:16}),' Pomodoro'), !window.__BSA_SHARED_MODE__&&h('button',{className:'btn',onClick:()=>go('knowledge',{topicId:topic==='all'?'':topic})},h(Icon,{name:'network',size:16}),' Visualize'), !window.__BSA_SHARED_MODE__&&h("button", { className: "btn primary", onClick: () => go("library", { tab: "topics" }) }, "Topic gaps & import"))),
+      h("div", { className: "page-head" }, h("div", null, h("h1", { className: "page-title" }, "Lectures"), h("p", { className: "muted" }, "Read your saved lessons, review examples, and check your understanding one topic at a time.")), h("div", { className: "head-actions" }, !window.__BSA_SHARED_MODE__&&h("button", { className: "btn", onClick: () => setEdit("new") }, h(Icon, { name: "plus", size: 16 }), " Write a lecture"), !window.__BSA_SHARED_MODE__&&h('button',{className:'btn',onClick:()=>go('knowledge',{topicId:topic==='all'?'':topic})},h(Icon,{name:'network',size:16}),' Visualize'), !window.__BSA_SHARED_MODE__&&h("button", { className: "btn primary", onClick: () => go("library", { tab: "topics" }) }, "Topic gaps & import"))),
       !window.__BSA_SHARED_MODE__&&h(PsSampleCard, { subject, update, toast }),
-      lectures.length>0&&h('div',{className:'filters bsa12-lecture-filters bsa16-lecture-filterbar'},
-        h('label',{className:'bsa16-filter-field bsa16-filter-search'},
-          h('span',null,'Find a lecture'),
-          h('input',{className:'search',type:'search',placeholder:'Search title, concept or section',value:query,onChange:e=>setQuery(e.target.value),'aria-label':'Search lectures'})),
-        h('label',{className:'bsa16-filter-field bsa16-filter-chapter'},
-          h('span',null,'Chapter / topic'),
-          h('select',{value:topic,onChange:e=>setTopic(e.target.value),'aria-label':'Filter lectures by chapter or topic'},
-            h('option',{value:'all'},'All chapters'),
-            usedChapters.map(g=>h('option',{key:g.key,value:g.key},g.scope||g.title)),
-            lectures.some(l=>!lectureId(l))&&h('option',{value:''},'Unsorted lectures'),
-            usedTopics.length>0&&h('optgroup',{label:'Specific topics'},
-              usedTopics.map(t=>h('option',{key:t.id,value:t.id},t.code?`${t.code} — ${t.title}`:t.title))))),
-        h('small',{className:'bsa16-lecture-count','aria-live':'polite'},shown.length+' of '+lectures.length+' lectures')),
+      lectures.length>0&&h('div',{className:'filters bsa12-lecture-filters'},
+        h('input',{className:'search',type:'search',placeholder:'Search lectures',value:query,onChange:e=>setQuery(e.target.value),'aria-label':'Search lectures'}),
+        h('div',{className:'chip-scroll',role:'group','aria-label':'Filter by chapter'},
+          h('button',{className:`chip${topic==='all'?' on':''}`,onClick:()=>setTopic('all')},'All chapters'),
+          usedChapters.map(g=>h('button',{key:g.key,className:`chip${topic===g.key?' on':''}`,onClick:()=>setTopic(g.key),title:g.title},g.scope||g.title)),
+          lectures.some(l=>!lectureId(l))&&h('button',{className:`chip${topic===''?' on':''}`,onClick:()=>setTopic('')},'Unsorted')),
+        usedTopics.length>0&&h('details',{className:'bsa12-topic-filter'},
+          h('summary',null,'Filter by specific topic (optional)'),
+          h('div',{className:'chip-scroll',role:'group','aria-label':'Filter by specific topic'},
+            usedTopics.map(t=>h('button',{key:t.id,className:`chip${topic===t.id?' on':''}`,onClick:()=>setTopic(t.id),title:t.title},t.code||t.title.slice(0,24)))))),
       undoPanel,duplicateNotice,
-      !lectures.length ? h("div", { className: "empty big" }, h(Icon, { name: "lecture", size: 32 }), h("h2", null, window.__BSA_SHARED_MODE__?"No published lectures yet":"No lectures yet"), h("p", { className: "muted" }, window.__BSA_SHARED_MODE__?"Your class materials will appear when they are published.":"Open Topic Gaps to see what this subject needs, then import your source-based lecture JSON."), !window.__BSA_SHARED_MODE__&&h("button", { className: "btn primary", onClick: () => go("library", { tab: "topics" }) }, "Find topic gaps & import")) : !shown.length ? h("div", { className: "empty" }, h("p", null, "No lectures match."), h("p", { className: "muted" }, "Clear the search or pick “All topics”.")) : groups.map((g) => h("div", { key: g.key, className: "ps-group" }, h("h2", { className: "ps-group-h" }, bsa16ChapterGroupHeading(g.label), h("span", { className: "bsa16-group-count" },g.items.length+" lecture"+(g.items.length===1?"":"s")), g.std && h("span", { className: "std" }, g.std)), h("div", { className: "lx-list bsa15-lecture-list" }, g.items.map((l) => h('article',{key:l.id,className:'bsa15-lecture-card'},
+      !lectures.length ? h("div", { className: "empty big" }, h(Icon, { name: "lecture", size: 32 }), h("h2", null, window.__BSA_SHARED_MODE__?"No published lectures yet":"No lectures yet"), h("p", { className: "muted" }, window.__BSA_SHARED_MODE__?"Your class materials will appear when they are published.":"Open Topic Gaps to see what this subject needs, then import your source-based lecture JSON."), !window.__BSA_SHARED_MODE__&&h("button", { className: "btn primary", onClick: () => go("library", { tab: "topics" }) }, "Find topic gaps & import")) : !shown.length ? h("div", { className: "empty" }, h("p", null, "No lectures match."), h("p", { className: "muted" }, "Clear the search or pick “All topics”.")) : groups.map((g) => h("div", { key: g.key, className: "ps-group" }, h("h2", { className: "ps-group-h" }, g.label, g.std && h("span", { className: "std" }, g.std)), h("div", { className: "lx-list bsa15-lecture-list" }, g.items.map((l) => h('article',{key:l.id,className:'bsa15-lecture-card'},
         h('button',{className:'bsa15-lecture-open',type:'button',onClick:()=>lxOpenLecture(l.id)},
           h('span',{className:'bsa15-lecture-icon'},h(Icon,{name:'lecture',size:21})),
           h('span',{className:'bsa15-lecture-card-text'},h('strong',null,l.title),
@@ -13330,6 +13217,21 @@ ${c.kindHint}` }
     if (focus && focus.kind === "lecture") {
       const l = lectures.find(x => x.id === focus.id);
       if (l) source = "LECTURE: " + l.title + "\n" + lxText(l).slice(0, 22000);
+    } else if (focus && focus.kind === 'fs-account') {
+      const report=(subject.fsReports||[]).find(r=>r.id===focus.id);
+      const group=(report?.statements||[]).find(g=>g.id===focus.statementId);
+      const line=(group?.lines||[]).find(l=>l.id===focus.lineId);
+      if(line){const values=bsaFSLineValues(report,line),refs=bsaFSNoteRefs(line),related=refs.map(ref=>bsaFSFindNote(report,ref)).filter(Boolean);
+        source='FINANCIAL STATEMENT ACCOUNT SELECTED (import not independently verified):\n'+
+          'Company: '+report.company+' · period '+report.periodEnd+' · '+report.scope+'\n'+
+          'Source: '+(report.source?.title||'missing source title')+'\n'+
+          'Statement: '+group.title+' · page '+(line.page||group.page||'unspecified')+'\n'+
+          'Account: '+line.label+'\n'+
+          'Amounts (imported, '+report.currency+' '+report.unit+'): '+JSON.stringify(values)+'\n'+
+          'Associated note excerpts: '+related.map(n=>n.title+' page '+n.page+': '+n.text.slice(0,4500)).join('\n')+'\n'+
+          'Imported standard tags: '+String(line.standard||'none')+'\n'+
+          'Explain recognition, measurement and classification only when supported by cited source evidence. Distinguish general educational explanation from report facts, avoid compliance claims and encourage active reasoning.';
+      }
     } else if (focus && focus.kind === 'fs-report') {
       const report=(subject.fsReports||[]).find(r=>r.id===focus.id);
       if(report){const task=bsa43Tasks(report,focus.standard||'').find(t=>t.id===focus.taskId);
@@ -13489,7 +13391,8 @@ ${c.kindHint}` }
     ['fs-lab','Financial Statements','Import structured financial reports, analyze statements and cited evidence','financial statements audit report standard'],
     ['rules','Rules & References','Saved accounting rules and source-backed standards','rules pas pfrs reference standards'],
     ['workspace','Study Workspace','Scratchpad, notebook, handwritten notes and working space','scratchpad notes notebook workspace'],
-    ['toolkit','Study Toolkit','Focus timer, T-account ledger, journal, trial balance, 10-column worksheet, handwriting and calculators','toolkit calculator timer pomodoro ledger worksheet handwriting'],
+    ['pomodoro','Pomodoro & Focus','Pomodoro timer floating focus countdown short break long break study tools','pomodoro focus timer countdown break work clock'],
+    ['toolkit','Study Toolkit','T-account ledger, journal, trial balance, 10-column worksheet, handwriting and calculators','toolkit calculator ledger worksheet handwriting'],
     ['routine','Study Routine & Music','Daily review habit, break timer, ambient noise, YouTube and Spotify playlists','daily routine habits break timer pomodoro white noise pink noise brown noise discipline focus music spotify youtube youtube music playlist queue shuffle repeat'],
     ['safety','Device & Data Safety','Backup, restore, sync diagnostics, local study data checks and device safety','backup restore security data sync safety'],
     ['curriculum','Curriculum','Four-year curriculum map, courses and prerequisites','curriculum prospectus courses degree'],
@@ -14679,7 +14582,7 @@ ${c.kindHint}` }
   const BSA_BACKUP_EXACT_SAFE_KEYS = new Set(['bsa181_owner_workspace_v1']);
   const BSA_BACKUP_EXCLUDE = /(?:api.?key|secret|token|credential|password|github|gemini|auth|sync.?config|^bsa_drive_(?:client|api|project)|^bsa_gh_|^bsa_sync_|^bsa[_-].*(?:login[_-]?session|auth[_-]?session|session[_-]?token))/i;
   const BSA_BACKUP_LOCAL_ONLY = /^(?:bsa_shared_|bsa-shared-|bsa_shared_v67_|bsa_shared_guest_|bsa_shared_personal_)/i;
-  const BSA_BACKUP_REQUIRE_JSON = new Set([STORE_KEY,'bsa-academic-progress-v1','bsa-study-life-v1','bsa-joy-v1','bsa181_owner_workspace_v1']);
+  const BSA_BACKUP_REQUIRE_JSON = new Set([STORE_KEY,'bsa-academic-progress-v1','bsa-study-life-v1','bsa-joy-v1','bsa181_owner_workspace_v1','bsa_pomodoro_settings_v1']);
   const bsaBackupAllowedKey = k => typeof k==='string' && (BSA_BACKUP_PREFIXES.some(p=>k.startsWith(p))||BSA_BACKUP_EXACT_SAFE_KEYS.has(k)) && !BSA_BACKUP_EXCLUDE.test(k) && !BSA_BACKUP_LOCAL_ONLY.test(k);
   function bsaBackupKeys() {
     const keys=[];
@@ -14761,6 +14664,7 @@ ${c.kindHint}` }
           }
           if(key==='bsa-study-life-v1'&&(!Number.isFinite(Number(valueObj.spent??0))||Number(valueObj.spent??0)<0||!Array.isArray(valueObj.purchases??[])))throw Error('Invalid Study Life records.');
           if(key==='bsa181_owner_workspace_v1'&&(['highlights','inbox','recent','undo'].some(field=>valueObj[field]!==undefined&&(!Array.isArray(valueObj[field])||valueObj[field].length>100000))||valueObj.scratch!==undefined&&(!valueObj.scratch||typeof valueObj.scratch!=='object'||Array.isArray(valueObj.scratch))))throw Error('Invalid personal highlight/workspace records.');
+          if(key==='bsa_pomodoro_settings_v1'){const rows=Object.entries(valueObj);if(rows.length>500||rows.some(([id,p])=>!id||id.length>500||!p||typeof p!=='object'||Array.isArray(p)||!Number.isInteger(p.work)||p.work<5||p.work>180||!Number.isInteger(p.short)||p.short<1||p.short>30||!Number.isInteger(p.long)||p.long<5||p.long>60||!Number.isInteger(p.longEvery)||p.longEvery<2||p.longEvery>8||typeof p.topicId!=='string'||p.topicId.length>500))throw Error('Invalid Pomodoro settings in study backup.');}
         }
       }
     if(!bundle.items[STORE_KEY])throw Error('This backup is missing the main dashboard record. No data changed.');
@@ -14835,7 +14739,6 @@ ${c.kindHint}` }
     const [formulaRows,setFormulaRows]=useState(()=>{try{const v=JSON.parse(localStorage.getItem("bsa_toolkit_formulas_v28")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}});
     const [formulaName,setFormulaName]=useState(""); const [formulaValue,setFormulaValue]=useState("");
     const [calc,setCalc]=useState(""); const [calcAnswer,setCalcAnswer]=useState("");
-    const [minutes,setMinutes]=useState(25); const [seconds,setSeconds]=useState(1500); const [running,setRunning]=useState(false);
     const [debitCredit,setDebitCredit]=useState([{name:"",debit:"",credit:""},{name:"",debit:"",credit:""}]);
     const [worksheetRows,setWorksheetRows]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('bsa_worksheet_v63_'+subject.id)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}});
     const worksheetKey='bsa_worksheet_v63_'+subject.id;
@@ -14874,7 +14777,6 @@ ${c.kindHint}` }
     const txPrint=()=>{const lines=transactions.map((t,i)=>"## Transaction "+(i+1)+" — "+t.date+"\n\n"+(t.description||"")+"\n\n| Account | Debit | Credit |\n|---|---:|---:|\n"+t.rows.map(r=>"| "+String(r.name||"").replace(/\|/g,"/")+" | "+r.debit.toFixed(2)+" | "+r.credit.toFixed(2)+" |").join("\n")).join("\n\n");printArea("General journal — "+subject.name,lines||"No saved transactions")};
     useEffect(()=>{try{localStorage.setItem(notesKey,JSON.stringify(notes))}catch(e){toast("Note storage is full; export your notes.")}},[notes]);
     useEffect(()=>{try{localStorage.setItem("bsa_toolkit_formulas_v28",JSON.stringify(formulaRows))}catch(e){}},[formulaRows]);
-    useEffect(()=>{if(!running)return;const timer=setInterval(()=>setSeconds(v=>{if(v<=1){setRunning(false);return 0}return v-1}),1000);return()=>clearInterval(timer)},[running]);
     const newNote=()=>{setSelected(null);setTitle("");setBody("");setNoteSubject(subject.id)};
     const openNote=n=>{setSelected(n.id);setTitle(n.title);setBody(n.body);setNoteSubject(n.subjectId||subject.id)};
     const saveNote=()=>{const id=selected||("note_"+Date.now());const item={id,title:title.trim()||"Untitled note",body,subjectId:noteSubject,updated:Date.now()};setNotes(prev=>[item,...prev.filter(x=>x.id!==id)]);setSelected(id);toast("Note saved on this device")};
@@ -14949,16 +14851,14 @@ ${c.kindHint}` }
         h('input',{type:'search',placeholder:'Search depreciation, interest, inventory, ratios…',value:formulaQuery,onChange:e=>setFormulaQuery(e.target.value)}),
         h('div',{className:'formula-results'},BUILTIN_FORMULAS.concat(formulaRows.map(r=>({...r,topic:r.topic||'My formulas',formula:r.value||r.formula||'',example:r.example||'',steps:r.steps||'',custom:true}))).filter(r=>(r.name+' '+r.topic+' '+r.formula+' '+r.example).toLowerCase().includes(formulaQuery.toLowerCase())).map((r,i)=>h('details',{className:'formula-card',key:r.id||r.name,open:formulaQuery.trim().length>2&&i===0?true:undefined},h('summary',null,h('span',null,h('small',null,r.topic),h('strong',null,r.name))),h('div',{className:'formula-detail'},h('p',{className:'formula-expression'},r.formula),r.steps&&h('div',null,h('strong',null,'How to use it'),h('p',null,r.steps)),r.example&&h('div',null,h('strong',null,'Worked example'),h('p',null,r.example)),h('div',{className:'toolkit-actions'},h('button',{className:'btn',onClick:()=>printArea(r.name,'Formula\n'+r.formula+'\n\nHow to use it\n'+r.steps+'\n\nWorked example\n'+r.example)},'Print / PDF'),r.custom&&h('button',{className:'btn',onClick:()=>setFormulaRows(p=>p.filter(x=>x.id!==r.id))},'Remove')))))),
         h('details',{className:'formula-add'},h('summary',null,'+ Save my own formula'),h('div',{className:'toolkit-actions'},h('input',{placeholder:'Formula name',value:formulaName,onChange:e=>setFormulaName(e.target.value)}),h('input',{placeholder:'Equation and explanation',value:formulaValue,onChange:e=>setFormulaValue(e.target.value)}),h('button',{className:'btn primary',onClick:()=>{if(!formulaName.trim()||!formulaValue.trim())return;setFormulaRows(p=>[{id:Date.now(),name:formulaName,value:formulaValue},...p]);setFormulaName('');setFormulaValue('')}},'Save'))),h('button',{className:'btn',onClick:()=>printArea('Formula library',BUILTIN_FORMULAS.concat(formulaRows.map(r=>({name:r.name,formula:r.value||r.formula||'',example:r.example||'',steps:r.steps||''}))).map(r=>r.name+'\n'+r.formula+'\n'+r.steps+'\n'+r.example).join('\n\n'))},'Print complete formula library')),
-      tool==="timer"&&h("section",{className:"toolkit-panel toolkit-timer"},
-        h("h2",null,"Pomodoro & Focus"),
-        h("p",{className:"muted"},"One timer across the dashboard, with configurable work and breaks, a floating pill, active recall and distraction parking."),
-        h("button",{className:"btn primary",onClick:()=>go('focus')},"Open Pomodoro & Focus")));
+      tool==="timer"&&h("section",{className:"toolkit-panel toolkit-timer"},h("h2",null,"Pomodoro & Focus"),h("p",{className:"muted"},"The old standalone clock has been replaced with the shared focus timer. Your Pomodoro follows you across Lectures, MCQs, Problem Sets and other pages, and its time is saved between visits."),h("div",{className:"toolkit-actions"},h("button",{className:"btn primary",onClick:()=>go&&go("pomodoro")},"Open Pomodoro & Focus ↗")),h("p",{className:"muted small"},"Start or resume a session there. The floating timer uses the same clock everywhere—no duplicate timers.")));
   }
 
   function HowToCorner({go}) {
     const guides=[
       ['Getting started','Choose your subject in the left sidebar. Today is your starting page; the sidebar opens the other tools.','home'],
-      ['Study Toolkit','Open Pomodoro & Focus for the floating timer and teach-back, or Study Toolkit for handwriting, accounting tools and formulas.','toolkit'],
+      ['Pomodoro & Focus','Open Pomodoro & Focus. Set a work block, short break, long-break cadence and optional topic. The shared floating timer follows you across study pages.','pomodoro'],
+      ['Study Toolkit','Open Study Toolkit for the handwriting notebook, accounting tools, formulas, calculator and other study utilities.','toolkit'],
       ['Handwriting & zoom','Study Toolkit → Handwriting. Adjust pen size using the 1–24 px slider. Use Zoom (50–300%) or +/− to magnify the paper. Scroll inside the paper area to pan. Pen draws editable new strokes; Select moves them. Eraser removes touched editable objects and paints over older raster ink. Use the shape buttons for T-accounts and double lines.','toolkit'],
       ['Notebook pages & PDF','In Handwriting, use + Page, Rename, Duplicate, Move and the page sidebar. Export PNG, Print page / PDF, or Print all pages / PDF. Backup notebook saves its pages as JSON.','toolkit'],
       ['Flashcards and Concept Vault','Use Concept Vault to organize cards. Use Practice to review them, and rate difficult cards Again so they can be reviewed.','vault'],
@@ -16291,6 +16191,31 @@ ${c.kindHint}` }
     }
   }
   const bsa198AttemptKey=a=>a&&a.problemId?'ps:'+a.problemId:'builtin:'+Number(a?.exercise);
+  // V1.9: declarative working papers; no imported executable expressions.
+  function bsa19Calc(t,values){
+    const env=Object.create(null),steps=[];
+    for(const v of t.inputs){const raw=values[v.id];if(raw===undefined||raw===null||String(raw).trim()===''||!Number.isFinite(Number(raw)))throw Error('Enter '+v.label);const n=Number(raw);if(v.min!==undefined&&n<v.min||v.max!==undefined&&n>v.max)throw Error('Out of range: '+v.label);env[v.id]=n;}
+    for(const s of t.steps){const a=s.args.map(x=>typeof x==='number'?x:env[x]);if(a.some(x=>!Number.isFinite(x)))throw Error('Unknown or invalid operand');let n;switch(s.op){case 'add':n=a[0]+a[1];break;case 'sub':n=a[0]-a[1];break;case 'mul':n=a[0]*a[1];break;case 'div':n=a[0]/a[1];break;case 'pow':n=a[0]**a[1];break;default:throw Error('Unsupported operation');}if(!Number.isFinite(n))throw Error('Undefined calculation: '+s.label);env[s.id]=n;steps.push({...s,operands:a,value:n});}return steps;
+  }
+  function bsa19Validate(t){if(!t||t.format!=='bsa-working-paper-v1'||typeof t.title!=='string'||!t.title.trim()||!Array.isArray(t.inputs)||!t.inputs.length||t.inputs.length>30||!Array.isArray(t.steps)||!t.steps.length||t.steps.length>50)throw Error('Invalid working paper schema');const ids=new Set();for(const v of [...t.inputs,...t.steps]){if(!v||typeof v.id!=='string'||!/^[a-z][a-z0-9_]{0,39}$/.test(v.id)||ids.has(v.id)||typeof v.label!=='string'||!v.label.trim())throw Error('Invalid or duplicate field');if(t.steps.includes(v)){if(!['add','sub','mul','div','pow'].includes(v.op)||!Array.isArray(v.args)||v.args.length!==2||v.args.some(x=>typeof x==='number'?!Number.isFinite(x):!ids.has(x)))throw Error('Invalid step operands');}else{for(const k of ['min','max','default'])if(v[k]!==undefined&&!Number.isFinite(v[k]))throw Error('Invalid input bound');if(v.min>v.max)throw Error('Invalid bounds');}ids.add(v.id);}return t;}
+  const bsa19Builtins=[
+    {title:'Straight-line depreciation',inputs:[['cost','Cost',100000,0],['residual','Residual value',10000,0],['life','Useful life (years)',5,0.000001]],steps:[['base','Depreciable amount','sub','cost','residual'],['expense','Annual depreciation','div','base','life']]},
+    {title:'Bank reconciliation',inputs:[['bank','Bank balance',50000],['deposit','Deposits in transit',5000,0],['checks','Outstanding checks',3000,0],['book','Book balance',53000],['fees','Bank charges',1000,0]],steps:[['b1','Bank plus deposits','add','bank','deposit'],['adjusted_bank','Adjusted bank balance','sub','b1','checks'],['adjusted_book','Adjusted book balance','sub','book','fees'],['difference','Unreconciled difference','sub','adjusted_bank','adjusted_book']]},
+    {title:'Present value of a single sum',inputs:[['future','Future amount',100000,0],['rate','Rate per period (decimal)',0.08,-0.999999],['periods','Number of periods',3,0]],steps:[['factor','One plus rate','add','rate',1],['discount','Compounding factor','pow','factor','periods'],['pv','Present value','div','future','discount']]},
+    {title:'Allowance adjustment',inputs:[['required','Required ending credit allowance',12000,0],['existing','Existing allowance (credit positive, debit negative)',3000]],steps:[['adjustment','Required credit adjustment (negative means debit)','sub','required','existing']]}
+  ].map(t=>({format:'bsa-working-paper-v1',title:t.title,source:'Original educational example; not a source-verified accounting treatment.',inputs:t.inputs.map(([id,label,d,min])=>({id,label,default:d,min})),steps:t.steps.map(([id,label,op,...args])=>({id,label,op,args}))}));
+  function BSA19WorkingPapers({subject,go}){
+    const key='bsa19-working-papers:'+subject.id;
+    const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||'[]').map(bsa19Validate)}catch{return []}});
+    const [idx,setIdx]=useState(0),[mode,setMode]=useState('practice'),[values,setValues]=useState({}),[answers,setAnswers]=useState({}),[result,setResult]=useState(null),[error,setError]=useState(''),[raw,setRaw]=useState('');
+    const all=[...bsa19Builtins,...saved],t=all[idx]||all[0];const defaults=Object.fromEntries(t.inputs.map(v=>[v.id,v.default??'']));const current={...defaults,...values};
+    const reset=()=>{setValues({});setAnswers({});setResult(null);setError('')};
+    const persist=a=>{try{localStorage.setItem(key,JSON.stringify(a));setSaved(a);return true}catch(e){setError('Storage failed; no changes saved.');return false}};
+    const download=(obj,name)=>{const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+    const run=()=>{try{if(t.title==='Straight-line depreciation'&&Number(current.residual)>Number(current.cost))throw Error('Residual value exceeds cost');if(mode==='practice'&&t.steps.some(s=>String(answers[s.id]??'').trim()===''||!Number.isFinite(Number(answers[s.id]))))throw Error('Attempt every step first.');setResult(bsa19Calc(t,current));setError('')}catch(e){setResult(null);setError(e.message)}};
+    return h('section',{className:'v2-panel'},h('h2',null,'Working papers'),h('p',{className:'muted'},'Educational calculations. Imported formulas are not independently verified. Custom templates are device-local; export them before clearing storage.'),h('select',{value:idx,onChange:e=>{setIdx(Number(e.target.value));reset()}},all.map((x,i)=>h('option',{key:i,value:i},x.title))),h('select',{value:mode,onChange:e=>{setMode(e.target.value);setResult(null)}},['practice','calculator','sandbox'].map(x=>h('option',{key:x,value:x},x))),h('p',null,t.source||'No source supplied'),t.inputs.map(v=>h('label',{key:v.id,style:{display:'block',margin:'8px 0'}},v.label,h('input',{type:'number',step:'any',value:current[v.id],onChange:e=>{setValues({...values,[v.id]:e.target.value});setResult(null)}}))),mode==='practice'&&t.steps.map(s=>h('label',{key:s.id,style:{display:'block',margin:'8px 0'}},s.label,h('input',{type:'number',step:'any',value:answers[s.id]??'',onChange:e=>{setAnswers({...answers,[s.id]:e.target.value});setResult(null)}}))),h('button',{className:'btn primary',onClick:run},mode==='practice'?'Check my steps':'Calculate'),h('button',{className:'btn',onClick:reset},'Reset'),h('button',{className:'btn',onClick:()=>go('workspace',{tab:'scratch'})},'Scratchpad'),result&&h('div',null,result.map(s=>h('p',{key:s.id},s.label+': '+s.operands.join(' '+s.op+' ')+' = '+s.value.toLocaleString(undefined,{maximumFractionDigits:6})+(mode==='practice'?(Math.abs(Number(answers[s.id])-s.value)<=0.01?' · Correct':' · Review this step') : ''))),h('button',{className:'btn',onClick:()=>download({template:t,inputs:current,answers,results:result},'working-paper-attempt.json')},'Export attempt')),h('details',null,h('summary',null,'Import / manage templates'),h('p',null,'AI prompt: Create a downloadable .json file, not pasted code, matching this example. Use only add, sub, mul, div, pow; two operands per step, referring only to earlier IDs or finite numeric constants. Include actual source references; label hypothetical examples.'),h('button',{className:'btn',onClick:()=>download(t,'working-paper-example.json')},'Export selected template / schema example'),h('input',{type:'file',accept:'.json,application/json',onChange:async e=>{try{setRaw(await e.target.files[0].text())}catch{setError('Could not read file')}}}),h('textarea',{value:raw,onChange:e=>setRaw(e.target.value),placeholder:'Template JSON'}),h('button',{className:'btn',onClick:()=>{try{const x=bsa19Validate(JSON.parse(raw));if(all.some(y=>y.title===x.title))throw Error('Template title already exists');if(persist([...saved,x])){setIdx(all.length);reset();setRaw('')}}catch(e){setError(e.message)}}},'Validate and import'),idx>=bsa19Builtins.length&&h('button',{className:'btn',onClick:()=>{if(confirm('Delete this custom template?')&&persist(saved.filter((_,i)=>i!==idx-bsa19Builtins.length))){setIdx(0);reset()}}},'Delete selected template')),error&&h('p',{role:'alert'},error));
+  }
+
   function BSA187AccountingLab({subject,update,toast,go,init}){
     const [tab,setTab]=useState('journal'),[selected,setSelected]=useState(init?.problemId?'ps:'+init.problemId:''),[filter,setFilter]=useState('all'),[search,setSearch]=useState(init?.search||''),[level,setLevel]=useState('All');
     const [rows,setRows]=useState(bsa187Blank),[feedback,setFeedback]=useState(null),[reveal,setReveal]=useState(false);
@@ -16361,9 +16286,10 @@ ${c.kindHint}` }
         [catalog.journal.length,'Checkable journals'],[(subject.psets||[]).reduce((n,s)=>n+(s.problems||[]).length,0),'Problems in your sets'],[catalog.mcqs.length,'MCQs'],[synced.length,'Lab attempts']
       ].map(([n,label])=>h('div',{className:'bsa198-metric',key:label},h('strong',null,n),h('span',null,label)))),
       h('div',{className:'bsa198-tabs',role:'group','aria-label':'Practice library sections'},[
-        ['journal','Journal trainer'],['problems','Existing problem sets'],['mcq','MCQ library'],['import','Import / add']
+        ['journal','Journal trainer'],['working','Working papers'],['problems','Existing problem sets'],['mcq','MCQ library'],['import','Import / add']
       ].map(([k,label])=>h('button',{key:k,className:tab===k?'active':'',type:'button','aria-pressed':tab===k,onClick:()=>{setTab(k);setSearch('')}},label))),
       duplicateCount>0&&h('p',{className:'bsa198-duplicate-note'},duplicateCount+' identical question prompt'+(duplicateCount===1?'':'s')+' already exist across your current libraries. Existing records were not deleted. Future Lab imports will skip duplicates.'),
+      tab==='working'&&h(BSA19WorkingPapers,{key:subject.id,subject,go}),
       tab==='journal'&&h(React.Fragment,null,
         h('div',{className:'bsa198-toolbar v2-panel'},
           h('input',{type:'search',value:search,onChange:e=>setSearch(e.target.value),placeholder:'Search topic, question, source…','aria-label':'Search journal exercises'}),
@@ -17586,15 +17512,7 @@ ${c.kindHint}` }
   }
   const BSA44_PROMPT=`Create ONE valid JSON object for BSA Study Desk using format "bsa-topic-pack-v1" and keys: "subject", "topic", "topics", "lectures", "problemSets", "mcqSets", "flashcards", "rules". The topic should match my actual course outline. Use only my supplied lecture files or authoritative verified sources. Never fabricate references, page numbers, standard text, or worked answers. Mark uncertain content in the source fields and omit unsupported questions. Preserve all amounts and conditions in exercises. Include genuine variation, not paraphrased duplicates. In topics[].subtopics, use a clear outline of usually 3–8 broad, source-based learning areas rather than a separate entry for every fact, formula, exception, problem or flashcard; allow more for genuinely independent syllabus sections. Do not omit source details: retain all specific rules, examples, conditions and cases inside lectures, questions and rules. Each lecture needs title, topic, sections [{heading,body}], with optional keyTerms [{term,definition}] for truly important source-defined concepts; bold only meaningful technical terms or decision rules, never filler words; each problem set needs title, topic, problems [{problem,answer,solution}]; MCQ sets need problems [{problem,choices:[four choices],answer:"A/B/C/D",solution}]; flashcards need question, answer, topic; rules need title, decisionRule, topic, and precise sourceTitle/sourceLocator if verified. Output only valid JSON, with each section as an array; empty arrays are okay. Headings should not start with list ordinals (1. / 2.) because the lecture reader numbers outlines, but retain meaningful chapter identifiers such as 13.1. Before finishing, check all required fields, count each array, and ensure the JSON is complete and parses. My existing imports will be checked for duplicates before saving.\n\n${BSA236_FIRST_TIME_CONTRACT}`;
   const BSA44_EXAMPLE={format:'bsa-topic-pack-v1',subject:'Replace with your course',topic:'Replace with topic title',topics:[{title:'Replace with topic title'}],lectures:[{title:'Topic overview',topic:'Replace with topic title',source:'Actual textbook and page',sections:[{heading:'Core concept',body:'Replace with accurate source-based explanation'}]}],problemSets:[{title:'Topic practice',topic:'Replace with topic title',problems:[{problem:'Replace with your real question',answer:'Verified answer',solution:'Verified working'}]}],mcqSets:[],flashcards:[{question:'Replace with your question',answer:'Verified answer',topic:'Replace with topic title'}],rules:[]};
-  const BSA45_FS_PROMPT=`TASK: Convert the supplied financial statement PDF into ONE importable BSA Study Desk financial report JSON object. Output ONLY parsable JSON, without a code fence.
-Use EXACT format: "bsa-financial-statements-v1" and keys: "format", "company", "periodEnd" (YYYY-MM-DD or YYYY), "scope" (consolidated or separate), "currency", "unit", "source", "statements", "notes", "standards".
-source: {"title":"exact original report name","url":"https://... if verified, otherwise empty string","auditor":"only if clearly stated","status":"not source verified"}.
-statements: [{"type":"financial-position|profit-loss|cash-flows|changes-in-equity|other","title":"exact title printed on the statement","page":"PDF page","lines":[{"kind":"section|item|subtotal|total","label":"exact statement line","amount":0,"comparative":0,"note":"note number if printed","page":"source PDF page","indent":0,"category":"optional","standard":"only if source-supported"}]}].
-PRESENTATION IS ESSENTIAL. Copy the REAL statement hierarchy and order exactly. Use kind="section" for headings such as ASSETS / Current Assets / Operating Activities, with amount=null and comparative=null; use kind="subtotal" for Gross profit, Total current assets, and similar; use kind="total" for final balances such as TOTAL ASSETS or CASH AT YEAR END; use kind="item" for accounts. Negative costs/outflows must be negative and will display in parentheses. Do not convert a breakdown into a plain unordered list. Include all complete statements visible: Statement of Financial Position (balance sheet); Profit or Loss and OCI where presented; Cash Flows (operating/investing/financing and opening/closing cash); Statement of Changes in Equity; and relevant notes. Never make up an unseen statement or figures.
-Add comparativePeriodEnd (YYYY-MM-DD) if stated; otherwise use null. Use currency and units once for each report, preserve actual note-number column. Do NOT invent calculated totals: only import amounts actually printed, and only classify a line as total if the original identifies it as total.
-notes: [{"title":"actual note heading","standard":"PAS/PFRS if identifiable","page":"source PDF page","text":"accurate brief extracted explanation, preserving conditions"}].
-standards: [{"code":"PAS 16","title":"name only if verified","page":"evidence page","interpretation":"observed policy or evidence, not a legal compliance verdict"}].
-Check units and comparative years; parentheses mean negative numbers. Missing/illegible amounts must be null, NEVER zero. Use null only for missing figures, numeric zero only if actually zero. Do not calculate new values or infer compliance. Preserve separate versus consolidated scope, currency, note/page references, and audit report wording accurately. If the PDF is incomplete, return only the supported portions; never invent. A successful JSON parse does NOT independently verify the report; the learner compares it with the original PDF.`;
+  const BSA45_FS_PROMPT=`Extract the supplied financial statements into bsa-financial-statements-v2 using the schema guide. Preserve exact original figures, periods, financial-statement hierarchies, multi-column equity, numbered notes and source pages. For a large report, produce separately downloadable staged .json files with stable IDs and identical company, periodEnd, scope, currency and unit. Each file must parse independently. Do NOT paste JSON code in chat. Only use actually accessible sources and never fabricate missing data or claim the import verifies the original PDF.`;
   const BSA45_AUDIT_PROMPT=`Compare a draft BSA Study Desk JSON import against the supplied original source, without guessing. Review: exact source identity, topic, unique non-duplicative coverage, correct numerical figures, complete problem conditions, answer keys, standards references, page locators, missing disclosures, and unsupported claims. Identify every mismatch in a table with item, issue, evidence location, and proposed correction. Never say source checked unless you actually inspected the relevant source page. Do not silently rewrite my existing saved data. After listing corrections, provide a separate corrected JSON only when all changed material is evidence-supported.`;
   const BSA45_PROBLEM_PROMPT=`From only the attached chapter or worksheet, create a BSA Study Desk Topic Pack JSON with format "bsa-topic-pack-v1" and arrays "topics", "lectures", "problemSets", "mcqSets", "flashcards", "rules". Focus on faithful exercises and worked solutions appropriate to the selected course; do not make up amounts, facts, sources, pages, or answer keys. Each written problem: {"problem":"full question and required tasks","answer":"answer checked from source","solution":"clear calculation/reasoning"}. Each MCQ: {"problem":"question","choices":["A...","B...","C...","D..."],"answer":"A","solution":"why correct and why distractors fail"}. Set unused arrays to []. Include topic and subject names. Check that the top-level subject is the exact saved subject name, not Name (CODE), that each required field is nonempty, and that no item is truncated. Provide ONLY valid JSON.`;
   const BSA45_LECTURE_PROMPT=`Create a BSA Study Desk Topic Pack JSON for the specified topic, with format "bsa-topic-pack-v1", subject, topic, and arrays topics, lectures, problemSets, mcqSets, flashcards, rules. Extract accurate explanations from the attached source, not generic filler. lectures: [{"title":"...","topic":"...","source":"real chapter/page if visible","sections":[{"heading":"...","body":"clear explanation and example using only supplied source"}]}]. Use [] for other content. Cover definitions, scope, key processes or rules, exceptions, and worked examples only where relevant and supported by the actual source. Do not fabricate a page or regulation. Use meaningful, grouped section headings without extra '1.' or '2.' prefixes; retain original chapter identifiers such as '13.1'. In each lecture, include a keyTerms array of source-verified {"term":"...","definition":"..."} for ONLY exam-worthy technical terms, definitions, recognition criteria, classifications, treatments, material exceptions, formulas, and exact important thresholds. Bold ONLY meaningful key terms or decisive rule phrases inside the relevant section body, never arbitrary connectors (and, or, the), decorative bold, entire sentences or incidental words. Each potential blank must have a self-contained clue that remains meaningful when the term is hidden; do not repeat the answer in its clue. For accounting, focus on why and when a treatment applies, not superficial wording. Include clear self-check questions when the source supports them. Do not invent a source key, numerical threshold, or answer. Check each heading/body pair and the complete JSON syntax before replying. Return ONLY JSON.\n\n${BSA236_FIRST_TIME_CONTRACT}`;
@@ -18025,6 +17943,8 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
     notes:[{title:'Basis of preparation',page:'5',text:'Fictional teaching example only. These are not a company’s published audited financial statements.'},
       {title:'Property, plant and equipment',standard:'PAS 16',page:'6',text:'Sample illustration only. The carrying amounts are not evidence from an audited report.'}]
   };
+  const BSA_FS_V2_SAMPLE={"format":"bsa-financial-statements-v2","company":"Fictional Classroom Foods, Inc. (SYNTHETIC)","periodEnd":"2025-12-31","scope":"consolidated","reportType":"annual","currency":"PHP","unit":"thousands","periods":[{"id":"2025","label":"2025","periodEnd":"2025-12-31","currency":"PHP","unit":"thousands","restated":false},{"id":"2024","label":"2024","periodEnd":"2024-12-31","currency":"PHP","unit":"thousands","restated":false},{"id":"2023","label":"2023","periodEnd":"2023-12-31","currency":"PHP","unit":"thousands","restated":false}],"source":{"title":"SYNTHETIC CLASSROOM FIXTURE — NOT AUDITED, NOT JOLLIBEE","url":"","auditor":"","status":"not source verified","pdfReference":""},"statements":[{"id":"sfp","type":"financial-position","title":"Statement of Financial Position (SYNTHETIC)","page":"1","lines":[{"id":"assets-title","kind":"section","label":"ASSETS","values":{"2025":null,"2024":null,"2023":null},"indent":0},{"id":"cash","kind":"item","label":"Cash and cash equivalents","noteRefs":["1"],"values":{"2025":450,"2024":350,"2023":280},"category":"current-assets","standard":"PAS 7","description":"Illustrative cash balance only."},{"id":"receivables","kind":"item","label":"Trade receivables","noteRefs":["2"],"values":{"2025":300,"2024":250,"2023":200},"category":"current-assets"},{"id":"ppe","kind":"item","label":"Property, plant and equipment","noteRefs":["3"],"values":{"2025":1900,"2024":1600,"2023":1400},"category":"non-current-assets","standard":"PAS 16"},{"id":"total-assets","kind":"total","label":"Total assets","values":{"2025":2650,"2024":2200,"2023":1880}},{"id":"liab-title","kind":"section","label":"LIABILITIES AND EQUITY","values":{},"indent":0},{"id":"total-liabs","kind":"subtotal","label":"Total liabilities","values":{"2025":1000,"2024":800,"2023":680}},{"id":"total-eq","kind":"subtotal","label":"Total equity","values":{"2025":1650,"2024":1400,"2023":1200}},{"id":"liabs-equity","kind":"total","label":"Total liabilities and equity","values":{"2025":2650,"2024":2200,"2023":1880}}]},{"id":"income","type":"profit-loss","title":"Statement of Profit or Loss and OCI (SYNTHETIC)","page":"2","lines":[{"id":"rev","kind":"item","label":"Revenue","values":{"2025":2000,"2024":1700,"2023":1500}},{"id":"expenses","kind":"item","label":"Expenses","values":{"2025":-1690,"2024":-1490,"2023":-1300}},{"id":"profit","kind":"subtotal","label":"Profit for the year","values":{"2025":310,"2024":210,"2023":200}},{"id":"oci","kind":"subtotal","label":"Other comprehensive income","values":{"2025":-10,"2024":-10,"2023":0}},{"id":"totalcomp","kind":"total","label":"Total comprehensive income","values":{"2025":300,"2024":200,"2023":200}}]},{"id":"equity","type":"changes-in-equity","title":"Statement of Changes in Equity (SYNTHETIC)","page":"3","columns":[{"id":"2025_share","periodId":"2025","label":"2025","component":"Share capital"},{"id":"2025_retained","periodId":"2025","label":"2025","component":"Retained earnings"},{"id":"2025_total","periodId":"2025","label":"2025","component":"Total equity"},{"id":"2024_share","periodId":"2024","label":"2024","component":"Share capital"},{"id":"2024_retained","periodId":"2024","label":"2024","component":"Retained earnings"},{"id":"2024_total","periodId":"2024","label":"2024","component":"Total equity"}],"lines":[{"id":"opening","kind":"item","label":"Opening equity","values":{"2025_share":1000,"2025_retained":400,"2025_total":1400,"2024_share":1000,"2024_retained":200,"2024_total":1200}},{"id":"profit-impact","kind":"item","label":"Profit for the year","values":{"2025_share":0,"2025_retained":310,"2025_total":310,"2024_share":0,"2024_retained":210,"2024_total":210}},{"id":"oci-impact","kind":"item","label":"Other comprehensive loss","values":{"2025_share":0,"2025_retained":-10,"2025_total":-10,"2024_share":0,"2024_retained":-10,"2024_total":-10}},{"id":"dividends","kind":"item","label":"Dividends declared","values":{"2025_share":0,"2025_retained":-50,"2025_total":-50,"2024_share":0,"2024_retained":0,"2024_total":0}},{"id":"closing","kind":"total","label":"Ending equity","values":{"2025_share":1000,"2025_retained":650,"2025_total":1650,"2024_share":1000,"2024_retained":400,"2024_total":1400}}]},{"id":"cashflow","type":"cash-flows","title":"Statement of Cash Flows (SYNTHETIC)","page":"4","lines":[{"id":"begin-cash","kind":"item","label":"Cash and cash equivalents at beginning of year","values":{"2025":350,"2024":280}},{"id":"net-cash","kind":"subtotal","label":"Net increase in cash and cash equivalents","values":{"2025":100,"2024":70}},{"id":"end-cash","kind":"total","label":"Cash and cash equivalents at end of year","values":{"2025":450,"2024":350}}]}],"notes":[{"id":"note1","number":"1","title":"Cash and cash equivalents (SYNTHETIC)","page":"5","text":"Illustrative amounts, not sourced from a real company.","subnotes":[{"id":"note1a","number":"1.1","title":"Deposits","page":"5","text":"Illustrative description of deposits."}],"tables":[{"id":"cash-breakdown","title":"Cash breakdown (SYNTHETIC)","columns":[{"id":"2025","label":"2025","periodId":"2025"},{"id":"2024","label":"2024","periodId":"2024"}],"rows":[{"id":"cash-on-hand","label":"Cash on hand","values":{"2025":50,"2024":40}}]}]},{"id":"note2","number":"2","title":"Trade receivables (SYNTHETIC)","page":"6","text":"Illustrative note."},{"id":"note3","number":"3","title":"Property, plant and equipment (SYNTHETIC)","page":"7","text":"Illustrative description. Not a legal treatment or compliance assessment.","standard":"PAS 16"}],"policies":[{"id":"pol1","title":"Basis of preparation (SYNTHETIC)","text":"Classroom-only illustration.","page":"5"}],"judgments":[{"id":"judg1","title":"Estimated useful lives (SYNTHETIC)","text":"Illustrative judgment, no actual audit evidence.","page":"7"}],"auditorReport":{"opinion":"No auditor report: synthetic data only.","page":"","auditor":"","date":"","keyAuditMatters":[]},"standards":[{"id":"pas16","code":"PAS 16","title":"Property, Plant and Equipment","page":"7","interpretation":"Synthetic linkage for classroom illustration; not evidence of compliance."}]};
+  const BSA_FS_V2_GUIDE="# BSA Study Desk — Financial Statements Lab v2 JSON Contract\n\nRelease: V1.7 · 2026-12-07 · **Phase 1 foundation + basic source-connected explorer**\n\nThis is the app's import contract for `bsa-financial-statements-v2`. It is not the PFRS/IFRS standard text, nor an independent source-verification method. The original audited report controls if an extracted JSON figure differs.\n\n## 1. Import modes and compatibility\n\n- **Existing `bsa-financial-statements-v1`**: readable and importable without a destructive migration. The renderer derives period columns from `periodEnd` and `comparativePeriodEnd`; saved v1 reports are not automatically rewritten.\n- **New `bsa-financial-statements-v2`**: multi-year periods, multi-component equity columns, detailed notes/tables, policies, judgments, and auditor metadata.\n- **Staged import**: repeat the exact company, `periodEnd`, `scope`, `currency`, and `unit`; use stable IDs for periods, statements, lines, notes, tables, and subnotes across batches. The default merge retains existing figures on conflict and exposes warnings. Additional missing values or new rows/notes may be merged. Replacing the report requires separate confirmation.\n- **Import success** is structural validation only. **Arithmetic reconciliation** is an additional limited test. **Original PDF comparison**, if done, is a separate manual process. Neither check establishes accounting-standard compliance.\n\n## 2. Top-level required fields\n\n| Field | Type | Meaning |\n|---|---|---|\n| `format` | string | Exactly `bsa-financial-statements-v2` |\n| `company` | string | Exact legal/reporting entity name |\n| `periodEnd` | `YYYY` or `YYYY-MM-DD` | Primary reporting period, must exist in `periods` |\n| `scope` | `consolidated` / `separate` | Prevent mixing different reporting groups |\n| `currency` | string | E.g. `PHP`; do not assume a different currency is convertible |\n| `unit` | string | E.g. `thousands`, `million pesos`; amounts retain original reporting scale |\n| `periods` | array | 1–20 distinct ID-based reporting periods |\n| `source` | object | Original title, HTTPS URL if available, auditor, optional PDF reference |\n| `statements` | array | Up to 35 original statements; can be empty for a staged notes-only import |\n| `notes` | array | Numbered disclosures, source pages, subnotes and tables; can be empty for an initial statement-only import |\n\nOptional top-level fields: `id` (stable report ID), `reportType` (`annual` or `interim`), `policies`, `judgments`, `auditorReport`, `standards`.\n\n## 3. Periods\n\n```json\n{\"id\":\"2025\",\"label\":\"2025 (Restated)\",\"periodEnd\":\"2025-12-31\",\"periodStart\":\"2025-01-01\",\"restated\":true,\"currency\":\"PHP\",\"unit\":\"thousands\"}\n```\n\n- Each `periods[].id` must be unique and stable. A period ID is a reference key, *not* an amount.\n- The main `periodEnd` must match at least one `periods[].periodEnd`.\n- Distinguish as-at versus for-period presentation in original statement labels.\n- Changes in currency/scale across periods are recorded as metadata; the app does not convert or normalize those amounts for analysis.\n\n## 4. Statements, figures, and equity component columns\n\n```json\n{\n  \"id\":\"equity\", \"type\":\"changes-in-equity\", \"title\":\"Statement of Changes in Equity\", \"page\":\"8\",\n  \"columns\":[\n    {\"id\":\"2025_share\",\"label\":\"2025\",\"periodId\":\"2025\",\"component\":\"Share capital\"},\n    {\"id\":\"2025_re\",\"label\":\"2025\",\"periodId\":\"2025\",\"component\":\"Retained earnings\"},\n    {\"id\":\"2025_total\",\"label\":\"2025\",\"periodId\":\"2025\",\"component\":\"Total equity\"}\n  ],\n  \"lines\":[\n    {\"id\":\"closing-equity\",\"kind\":\"total\",\"label\":\"Balance at end of year\",\"values\":{\"2025_share\":1000,\"2025_re\":650,\"2025_total\":1650},\"page\":\"8\"}\n  ]\n}\n```\n\n- Common statement `type`: `financial-position`, `profit-loss`, `cash-flows`, `changes-in-equity`, or `other`.\n- `kind`: `section`, `item`, `subtotal`, `total`, or `note`.\n- Keep source ordering, actual line names and indentations. Do not turn rows into an unordered set.\n- On ordinary statements without explicit `columns`, map `values` by `periods[].id`, e.g. `{\"2025\":300,\"2024\":280,\"2023\":240}`.\n- On statements with explicit columns (especially equity), map `values` by each `columns[].id`. A `component` distinguishes share capital, retained earnings, accumulated OCI, non-controlling interest, and other disclosed columns.\n- Use JSON numeric values (not strings) or `null` for unavailable figures; do **not** treat absent as 0, convert currencies, or infer audited totals.\n- Include `noteRefs` array of exact note numbers/IDs and `page` for source navigation. Optional `description`, `recognition`, `measurement`, `presentation`, `judgments`, `misconceptions`, `standard`, `standards` must be source-tagged; do not invent educational facts and store them as audited source content.\n\n## 5. Notes and source metadata\n\n```json\n{\n  \"id\":\"note-3\",\"number\":\"3\",\"title\":\"Property, plant and equipment\",\"page\":\"17\",\n  \"standard\":\"PAS 16\",\"text\":\"Extracted report text only.\",\n  \"subnotes\":[{\"id\":\"n3a\",\"number\":\"3.1\",\"title\":\"Depreciation\",\"page\":\"18\",\"text\":\"Source-based paragraph.\"}],\n  \"tables\":[{\"id\":\"table-3\",\"title\":\"PPE composition\",\"columns\":[{\"id\":\"2025\",\"label\":\"2025\",\"periodId\":\"2025\"}],\n    \"rows\":[{\"id\":\"land\",\"label\":\"Land\",\"values\":{\"2025\":123}}]}]\n}\n```\n\n`policies[]` and `judgments[]` use `{id,title,text,page,standard,noteRef}`. `auditorReport` uses `{opinion,page,auditor,date,keyAuditMatters:[{id,title,text,page}]}`. `standards[]` uses `{id,code,title,page,interpretation}` and is an **evidence tag**, not proof of compliance.\n\n`source` uses `{title,url,auditor,status,pdfReference}`. An `https://` link is required for a nonempty `url`. A local PDF opened in the Lab is not embedded, backed up, or permanently stored by this import.\n\n## 6. Workflow\n\n1. Open **Financial Statements → Reports & import**.\n2. Choose an extraction task and copy the prompt. Attach the source PDF and this schema guide to your AI. Require an actual downloadable `.json` file, not a pasted code block.\n3. Download the resulting UTF-8 JSON, upload it to the Lab, and choose **Check JSON**.\n4. Read the period, unit, and validation preview. Check whether there is an existing report for that company/period/scope.\n5. For staged batches choose **Merge missing records** (default). Read conflict warnings. Only use **Replace** after backing up and reviewing the source; existing practice attempts retain their report ID but may no longer match replaced line IDs.\n6. In **Explore**, select comparative periods, open line items in **Account Inspector**, and inspect original note excerpts and table disclosures. Use the PDF for actual verification.\n7. Export a copy of the report JSON or a complete study-data backup before major changes.\n\n## 7. Current limitations\n\n- Browser-storage durability and hundreds-of-reports performance are not fully certified. Heavy report archives need a future IndexedDB migration, indexes, import pagination and recovery conflict tests.\n- The Lab does not automatically read, compare, or validate original PDF pages, and does not compute a full source-backed cash/equity reconciliation across arbitrary equity columns.\n- Imported v1 reports cannot regain unextracted equity columns merely by changing their schema identifier; re-extract the information from the actual report to obtain those figures.\n- Multi-year values, equity component columns, structured notes and basic checks exist in V1.7. PFRS 18 simulations, advanced ratios, reconstruction, automatic mistake replay, cross-report comparisons, and broader Roadmap linking remain future phases.\n- This version's checks are targeted automated logic tests plus source-shape inspection. Physical iPad/Android/PWA end-to-end testing was not completed.\n\n## 8. Example files\n\n- `SYNTHETIC-financial-statements-v2-full.json`: fictional three-year data, equity components and rich note examples.\n- `SYNTHETIC-financial-statements-v2-stage2.json`: fictional notes-only second batch.\n- `SYNTHETIC-financial-statements-v2-CONFLICT-test.json`: intentionally conflicting cash amount. The importer should retain its existing value and flag the conflict.\n\n**Never use synthetic fixtures as Jollibee or any real company's amounts.**\n";
   const bsa43Text=(v,n=5000)=>String(v===null||v===undefined?'':v).trim().slice(0,n);
   const bsa43Number=v=>{
     if(v===null||v===undefined||v==='')return null;
@@ -18034,14 +17954,16 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
     const value=Number(neg?t.slice(1,-1):t);
     return t&&Number.isFinite(value)?(neg?-value:value):null;
   };
+  const bsa18ImportText=(v,n=5000)=>{const t=String(v??'').trim();if(t.length>n)throw Error('Import field exceeds '+n+' characters; split the source into supported fields or batches. No text was truncated.');return t;};
   function bsa43ParseReport(raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Expected one JSON report object.');
-    if(raw.format&&raw.format!=='bsa-financial-statements-v1')throw Error('Expected format bsa-financial-statements-v1.');
-    const company=bsa43Text(raw.company||raw.entity,160),periodEnd=bsa43Text(raw.periodEnd||raw.reportingDate||raw.year,30);
+    if(raw.format===BSA_FS_V2)return bsaFSParseV2(raw);
+    if(raw.format&&raw.format!=='bsa-financial-statements-v1')throw Error('Expected format bsa-financial-statements-v1 or v2.');
+    const company=bsa18ImportText(raw.company||raw.entity,160),periodEnd=bsa18ImportText(raw.periodEnd||raw.reportingDate||raw.year,30);
     if(company.length<3||!periodEnd)throw Error('Company and reporting date/year are required.');
     if(!/^(\d{4})(?:-\d{2}-\d{2})?$/.test(periodEnd))throw Error('Reporting period must be YYYY or YYYY-MM-DD.');
     const source=typeof raw.source==='string'?{title:raw.source}:raw.source&&typeof raw.source==='object'?raw.source:{};
-    let link=bsa43Text(source.url||raw.pdfUrl,1000);
+    let link=bsa18ImportText(source.url||raw.pdfUrl,1000);
     if(link){try{const u=new URL(link);if(u.protocol!=='https:')throw Error();link=u.href}catch(_){throw Error('Source URL must be an https:// link.')}}
     const groups=Array.isArray(raw.statements)?raw.statements:
       raw.statements&&typeof raw.statements==='object'?Object.entries(raw.statements).map(([key,lines])=>({title:key,lines})):[];
@@ -18050,11 +17972,11 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       if(!group||typeof group!=='object')throw Error('Statement '+(i+1)+' must be an object.');
       const items=Array.isArray(group.lines)?group.lines:Array.isArray(group.items)?group.items:[];
       if(items.length>1000)throw Error('Statement '+(i+1)+' exceeds 1,000 lines.');
-      return {id:bsa43Text(group.id,120)||'statement_'+i,type:bsa43Text(group.type||'other',80),
-        title:bsa43Text(group.title||group.name||'Statement '+(i+1),180),page:bsa43Text(group.page,50),
+      return {id:bsa18ImportText(group.id,120)||'statement_'+i,type:bsa18ImportText(group.type||'other',80),
+        title:bsa18ImportText(group.title||group.name||'Statement '+(i+1),180),page:bsa18ImportText(group.page,50),
         lines:items.map((line,j)=>{
           if(!line||typeof line!=='object')throw Error('Statement line '+(j+1)+' needs a label and value.');
-          const label=bsa43Text(line.label||line.account||line.name,200);
+          const label=bsa18ImportText(line.label||line.account||line.name,200);
           if(!label)throw Error('Statement '+(i+1)+' line '+(j+1)+' has no label.');
           const value=bsa43Number(line.amount??line.value??line.current);
           const originalAmount=line.amount??line.value??line.current??null;
@@ -18065,29 +17987,220 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
           if(priorRaw!==null&&comparative===null)throw Error('Non-numeric comparative on '+label+'. Use a number or null.');
           const kind=['section','subtotal','total','item','note'].includes(line.kind)?line.kind:'item';
           const indent=Number.isInteger(line.indent)&&line.indent>=0&&line.indent<=3?line.indent:0;
-          return {kind,indent,id:bsa43Text(line.id,100)||'line_'+i+'_'+j,label,amount:value,comparative,
-            standard:bsa43Text(line.standard,80),note:bsa43Text(line.note||line.noteRef,80),
-            page:bsa43Text(line.page||group.page,40),category:bsa43Text(line.category,90)};
+          return {kind,indent,id:bsa18ImportText(line.id,100)||'line_'+i+'_'+j,label,amount:value,comparative,
+            standard:bsa18ImportText(line.standard,80),note:bsa18ImportText(line.note||line.noteRef,80),
+            page:bsa18ImportText(line.page||group.page,40),category:bsa18ImportText(line.category,90)};
         })};
     });
     const notes=Array.isArray(raw.notes)?raw.notes:[];
     if(notes.length>500)throw Error('Limit the report to 500 notes.');
-    const cleanedNotes=notes.map((n,i)=>({id:bsa43Text(n?.id,100)||'note_'+i,
-      title:bsa43Text(n?.title||n?.heading||'Note '+(i+1),180),
-      standard:bsa43Text(n?.standard,80),page:bsa43Text(n?.page||n?.locator,80),
-      text:bsa43Text(n?.text||n?.body||n?.disclosure,8000)}));
+    const cleanedNotes=notes.map((n,i)=>({id:bsa18ImportText(n?.id,100)||'note_'+i,
+      title:bsa18ImportText(n?.title||n?.heading||'Note '+(i+1),180),
+      standard:bsa18ImportText(n?.standard,80),page:bsa18ImportText(n?.page||n?.locator,80),
+      text:bsa18ImportText(n?.text||n?.body||n?.disclosure,8000)}));
     if(!statements.some(x=>x.lines.length)&&!cleanedNotes.length)throw Error('Include at least one statement line or disclosure note.');
-    const standards=Array.isArray(raw.standards)?raw.standards.slice(0,150).map((x,i)=>({
-      id:bsa43Text(x?.id,90)||'std_'+i,code:bsa43Text(typeof x==='string'?x:x?.code||x?.standard,90),
-      title:bsa43Text(x?.title,200),page:bsa43Text(x?.page,70),
-      interpretation:bsa43Text(x?.interpretation,3000)})):[];
-    return {id:bsa43Text(raw.id,100)||uid('fs'),format:'bsa-financial-statements-v1',company,periodEnd,comparativePeriodEnd:bsa43Text(raw.comparativePeriodEnd||raw.priorPeriodEnd,30),
-      currency:bsa43Text(raw.currency||'PHP',20),unit:bsa43Text(raw.unit||'units',50),
-      scope:bsa43Text(raw.scope||'consolidated',80),
-      source:{title:bsa43Text(source.title||source.name,200),url:link,
-        auditor:bsa43Text(source.auditor,150),status:bsa43Text(source.status||'not source verified',70)},
+    const standards=Array.isArray(raw.standards)?raw.standards.map((x,i)=>({
+      id:bsa18ImportText(x?.id,90)||'std_'+i,code:bsa18ImportText(typeof x==='string'?x:x?.code||x?.standard,90),
+      title:bsa18ImportText(x?.title,200),page:bsa18ImportText(x?.page,70),
+      interpretation:bsa18ImportText(x?.interpretation,3000)})):[];
+    return {id:bsa18ImportText(raw.id,100)||uid('fs'),format:'bsa-financial-statements-v1',company,periodEnd,comparativePeriodEnd:bsa18ImportText(raw.comparativePeriodEnd||raw.priorPeriodEnd,30),
+      currency:bsa18ImportText(raw.currency||'unspecified',20),unit:bsa18ImportText(raw.unit||'unspecified',50),
+      scope:bsa18ImportText(raw.scope||'unspecified',80),
+      source:{title:bsa18ImportText(source.title||source.name,200),url:link,
+        auditor:bsa18ImportText(source.auditor,150),status:bsa18ImportText(source.status||'not source verified',70)},
       statements,notes:cleanedNotes,standards,share:false,verified:false,importedAt:Date.now()};
   }
+  /* V1.7 Financial Statements Lab: v2 is opt-in; legacy saved v1 records stay valid.
+     Source comparisons are always external/manual. Arithmetic is not an audit. */
+  const BSA_FS_V2='bsa-financial-statements-v2';
+  const bsaFSNormKey=x=>bsa18ImportText(x,240).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const bsaFSDate=x=>/^\d{4}(?:-\d{2}-\d{2})?$/.test(String(x||''));
+  const bsaFSPlain=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const bsaFSClone=x=>JSON.parse(JSON.stringify(x));
+  const bsaFSLimit=(arr,max,name)=>{if(!Array.isArray(arr))return [];if(arr.length>max)throw Error(name+' exceeds '+max+' entries; import in smaller batches.');return arr;};
+  function bsaFSPeriods(report){
+    if(Array.isArray(report?.periods)&&report.periods.length)return report.periods;
+    const current=bsa46ReportYear(report?.periodEnd,'Current');
+    const a=[{id:current,label:current,periodEnd:report?.periodEnd||'',currency:report?.currency||'',unit:report?.unit||''}];
+    const prev=report?.comparativePeriodEnd||'';
+    if(prev){const previous=bsa46ReportYear(prev,'Previous');a.push({id:previous,label:previous,periodEnd:prev,currency:report?.currency||'',unit:report?.unit||''});}
+    return a;
+  }
+  function bsaFSLineValues(report,line){
+    const out=bsaFSPlain(line.values)?{...line.values}:{};
+    const ps=bsaFSPeriods(report);
+    if(ps[0]&&!(ps[0].id in out)&&line.amount!==undefined)out[ps[0].id]=line.amount;
+    if(ps[1]&&!(ps[1].id in out)&&line.comparative!==undefined)out[ps[1].id]=line.comparative;
+    return out;
+  }
+  function bsaFSNormalizeNote(n,i){
+    if(!bsaFSPlain(n))throw Error('Note '+(i+1)+' must be an object.');
+    const cleanTables=bsaFSLimit(n.tables,80,'Note tables').map((t,j)=>({
+      id:bsa18ImportText(t?.id,90)||'table_'+j,title:bsa18ImportText(t?.title,200),
+      columns:bsaFSLimit(t?.columns,40,'Note table columns').map((c,k)=>({id:bsa18ImportText(c?.id||'c'+k,90),label:bsa18ImportText(c?.label||c?.title,180),periodId:bsa18ImportText(c?.periodId,90)})),
+      rows:bsaFSLimit(t?.rows,1500,'Note table rows').map((r,k)=>({id:bsa18ImportText(r?.id||'row_'+k,90),label:bsa18ImportText(r?.label,200),values:bsaFSPlain(r?.values)?Object.fromEntries(Object.entries(r.values).map(([key,value])=>[bsa18ImportText(key,90),value===null?null:(typeof value==='number'?(Number.isFinite(value)?value:null):bsa18ImportText(value,500))])):{}}))}));
+    return {id:bsa18ImportText(n.id,100)||'note_'+bsaFSNormKey(n.number||n.title||String(i)).replace(/ /g,'-').slice(0,85),number:bsa18ImportText(n.number||n.noteNumber,40),title:bsa18ImportText(n.title||n.heading||'Note '+(i+1),200),
+      standard:bsa18ImportText(n.standard,100),page:bsa18ImportText(n.page||n.locator,80),
+      text:bsa18ImportText(n.text||n.body||n.disclosure,30000),
+      subnotes:bsaFSLimit(n.subnotes,200,'Subnotes').map((sub,k)=>({id:bsa18ImportText(sub?.id,100)||'sub_'+k,number:bsa18ImportText(sub?.number,50),title:bsa18ImportText(sub?.title,200),page:bsa18ImportText(sub?.page,80),text:bsa18ImportText(sub?.text,20000)})),
+      tables:cleanTables,standards:bsaFSLimit(n.standards,20,'Note standards').map(x=>bsa18ImportText(x,90))};
+  }
+  function bsaFSParseV2(raw){
+    const company=bsa18ImportText(raw.company||raw.entity,160),periodEnd=bsa18ImportText(raw.periodEnd||raw.reportingDate,30);
+    if(company.length<3||!bsaFSDate(periodEnd))throw Error('V2 requires company and periodEnd (YYYY or YYYY-MM-DD).');
+    const scope=bsa18ImportText(raw.scope,40);
+    if(!raw.currency||!raw.unit)throw Error('Specify report currency and reporting unit explicitly.');
+    if(!['consolidated','separate'].includes(scope))throw Error('Scope must be consolidated or separate.');
+    const periods=bsaFSLimit(raw.periods,20,'Periods').map((p,i)=>{
+      const id=bsa18ImportText(p?.id,90),end=bsa18ImportText(p?.periodEnd||p?.end,30);
+      if(!id||!bsaFSDate(end))throw Error('Period '+(i+1)+' needs a stable id and valid periodEnd.');
+      return {id,label:bsa18ImportText(p.label||end,80),periodEnd:end,periodStart:bsa18ImportText(p.periodStart,30),restated:!!p.restated,
+        currency:bsa18ImportText(p.currency||raw.currency||'unspecified',20),unit:bsa18ImportText(p.unit||raw.unit||'unspecified',50)};
+    });
+    if(!periods.length)throw Error('V2 requires periods[] with at least one reporting period.');
+    if(new Set(periods.map(x=>x.id)).size!==periods.length)throw Error('Duplicate period IDs.');
+    if(!periods.some(x=>x.periodEnd===periodEnd))throw Error('periodEnd must occur in periods[].');
+    const periodIds=new Set(periods.map(x=>x.id));
+    const source=typeof raw.source==='string'?{title:raw.source}:bsaFSPlain(raw.source)?raw.source:{};
+    let link=bsa18ImportText(source.url||raw.pdfUrl,1000);
+    if(link){try{const u=new URL(link);if(u.protocol!=='https:')throw Error();link=u.href}catch(_){throw Error('Source URL must be HTTPS.')}}
+    const statements=bsaFSLimit(raw.statements,35,'Statements').map((g,i)=>{
+      if(!bsaFSPlain(g))throw Error('Statement '+(i+1)+' must be an object.');
+      const cols=bsaFSLimit(g.columns,60,'Statement columns').map((c,j)=>{
+        const id=bsa18ImportText(c?.id,90),pid=bsa18ImportText(c?.periodId,90);
+        if(!id||!periodIds.has(pid))throw Error('Statement column '+(j+1)+' needs id and known periodId.');
+        return {id,label:bsa18ImportText(c.label||id,150),periodId:pid,component:bsa18ImportText(c.component,100)};
+      });
+      if(new Set(cols.map(c=>c.id)).size!==cols.length)throw Error('Duplicate statement column IDs.');
+      const keys=new Set([...periodIds,...cols.map(c=>c.id)]);
+      const lines=bsaFSLimit(g.lines,2500,'Statement lines').map((l,j)=>{
+        if(!bsaFSPlain(l)||!bsa18ImportText(l.label||l.account,200))throw Error('Statement '+(i+1)+' line '+(j+1)+' needs a label.');
+        const id=bsa18ImportText(l.id,100)||'line_'+bsaFSNormKey(l.label||l.account).replace(/ /g,'-').slice(0,85);
+        const values=bsaFSPlain(l.values)?l.values:{};
+        for(const key of Object.keys(values))if(!keys.has(key))throw Error('Unknown period/column "'+key+'" on '+l.label+'.');
+        const numbers={};for(const [key,value] of Object.entries(values)){
+          const n=typeof value==='number'&&Number.isFinite(value)?value:null;if(value!==null&&n===null)throw Error('Non-numeric figure for '+l.label+' / '+key+'.');
+          if(n!==null&&Math.abs(n)>1e15)throw Error('Figure too large for '+l.label+'.');numbers[key]=n;
+        }
+        const kind=['section','item','subtotal','total','note'].includes(l.kind)?l.kind:'item';
+        const refs=bsaFSLimit(l.noteRefs,25,'Note refs').map(x=>bsa18ImportText(x,70)).filter(Boolean);
+        const standards=bsaFSLimit(l.standards,30,'Line standards').map(x=>bsa18ImportText(x,80));
+        return {id,label:bsa18ImportText(l.label||l.account,200),kind,indent:Number.isInteger(l.indent)?Math.max(0,Math.min(6,l.indent)):0,
+          values:numbers,amount:numbers[periods[0].id]??null,comparative:numbers[periods[1]?.id]??null,
+          note:bsa18ImportText(l.note||refs[0],80),noteRefs:refs,page:bsa18ImportText(l.page||g.page,60),standard:bsa18ImportText(l.standard||standards[0],90),standards,
+          category:bsa18ImportText(l.category,100),description:bsa18ImportText(l.description,5000),recognition:bsa18ImportText(l.recognition,5000),measurement:bsa18ImportText(l.measurement,5000),
+          presentation:bsa18ImportText(l.presentation,5000),judgments:bsa18ImportText(l.judgments,5000),misconceptions:bsa18ImportText(l.misconceptions,3000)};
+      });
+      if(new Set(lines.map(l=>l.id)).size!==lines.length)throw Error('Duplicate line IDs in statement '+(g.title||i)+'.');
+      return {id:bsa18ImportText(g.id,120)||'statement_'+bsaFSNormKey(g.title||g.type||String(i)).replace(/ /g,'-').slice(0,90),type:bsa18ImportText(g.type||'other',80),title:bsa18ImportText(g.title||'Statement '+(i+1),180),page:bsa18ImportText(g.page,50),columns:cols,lines};
+    });
+    if(new Set(statements.map(g=>g.id)).size!==statements.length)throw Error('Duplicate statement IDs.');
+    const notes=bsaFSLimit(raw.notes,1000,'Notes').map(bsaFSNormalizeNote);
+    if(!statements.some(g=>g.lines.length)&&!notes.length)throw Error('Import needs at least one statement line or note.');
+    const simple=(list,limit,name,max=10000)=>bsaFSLimit(list,limit,name).map((n,i)=>({id:bsa18ImportText(n?.id,90)||'item_'+i,
+      title:bsa18ImportText(n?.title||n?.name,250),text:bsa18ImportText(n?.text||n?.description, max),page:bsa18ImportText(n?.page,80),standard:bsa18ImportText(n?.standard,90),noteRef:bsa18ImportText(n?.noteRef,60)}));
+    return {id:bsa18ImportText(raw.id,100)||uid('fs'),format:BSA_FS_V2,company,periodEnd,comparativePeriodEnd:periods[1]?.periodEnd||'',
+      currency:bsa18ImportText(raw.currency||periods[0].currency||'PHP',20),unit:bsa18ImportText(raw.unit||periods[0].unit||'units',50),scope,
+      reportType:['annual','interim'].includes(raw.reportType)?raw.reportType:'annual',periods,
+      source:{title:bsa18ImportText(source.title||source.name,250),url:link,auditor:bsa18ImportText(source.auditor,200),status:'not source verified',pdfReference:bsa18ImportText(source.pdfReference,500)},
+      statements,notes,policies:simple(raw.policies,400,'Policies'),judgments:simple(raw.judgments,300,'Judgments'),
+      auditorReport:bsaFSPlain(raw.auditorReport)?{opinion:bsa18ImportText(raw.auditorReport.opinion,20000),page:bsa18ImportText(raw.auditorReport.page,80),
+        auditor:bsa18ImportText(raw.auditorReport.auditor,200),date:bsa18ImportText(raw.auditorReport.date,40),
+        keyAuditMatters:simple(raw.auditorReport.keyAuditMatters,100,'Key audit matters',15000)}:null,
+      standards:bsaFSLimit(raw.standards,200,'Standards').map((x,i)=>({id:bsa18ImportText(x?.id,90)||'std_'+i,code:bsa18ImportText(typeof x==='string'?x:x?.code,90),title:bsa18ImportText(x?.title,200),
+        page:bsa18ImportText(x?.page,70),interpretation:bsa18ImportText(x?.interpretation,5000)})),share:false,verified:false,importedAt:Date.now()};
+  }
+  const bsaFSNoteNumber=n=>bsa43Text(n?.number||n?.noteNumber||String(n?.title||'').match(/^\s*(?:Note\s*)?(\d+[A-Za-z]?)(?:\.|\)|\s*[-—])/i)?.[1],40);
+  function bsaFSModernize(report){
+    const x=bsaFSClone(report);x.periods=bsaFSPeriods(x);x.statements=(x.statements||[]).map(g=>({...g,lines:(g.lines||[]).map(l=>({...l,values:bsaFSLineValues(x,l)}))}));
+    x.notes=(x.notes||[]).map((n,i)=>({subnotes:[],tables:[],...n,number:bsaFSNoteNumber(n),id:n.id||'note_'+i}));
+    return x;
+  }
+  function bsaFSMerge(existing,incoming){
+    const old=bsaFSModernize(existing),add=bsaFSModernize(incoming),issues=[];
+    old.reportType=old.reportType||add.reportType||'annual';
+    const conflict=(where)=>{issues.push(where);};
+    if(bsaFSNormKey(old.company)!==bsaFSNormKey(add.company)||old.periodEnd!==add.periodEnd||old.scope!==add.scope)throw Error('Staged import must match entity, reporting period, and scope.');
+    if(old.currency!==add.currency||old.unit!==add.unit)throw Error('Reporting units or currency differ; do not combine until reconciled manually.');
+    const mergeText=(a,b,where)=>{if((a===null||a===undefined||a==='')&&b!==null&&b!==undefined&&b!=='')return b;
+      if(a!==null&&a!==undefined&&a!==''&&b!==null&&b!==undefined&&b!==''&&JSON.stringify(a)!==JSON.stringify(b))conflict(where);
+      return a;};
+    const mergeObjects=(a,b,where)=>{const o={...a};for(const [key,value] of Object.entries(b||{}))o[key]=mergeText(o[key],value,where+' / '+key);return o;};
+    const mergeList=(dst,src,keyFn,mergeFn)=>{const out=(dst||[]).map(bsaFSClone);for(const item of src||[]){const idx=out.findIndex(x=>keyFn(x)===keyFn(item));if(idx<0)out.push(bsaFSClone(item));else out[idx]=mergeFn(out[idx],item);}return out;};
+    const stableStatementKey=g=>'title:'+bsaFSNormKey(g.title)+'|'+bsaFSNormKey(g.type);
+    const stableLineKey=l=>'label:'+bsaFSNormKey(l.label)+'|note:'+bsaFSNormKey(l.note);
+    for(const g of add.statements){const prior=old.statements.filter(x=>stableStatementKey(x)===stableStatementKey(g));if(prior.length>1)throw Error('Ambiguous statement identity; merge blocked.');for(const l of g.lines){const key=stableLineKey(l);if(g.lines.filter(x=>stableLineKey(x)===key).length>1||(prior[0]?.lines||[]).filter(x=>stableLineKey(x)===key).length>1)throw Error('Ambiguous repeated line labels in '+g.title+'; merge blocked to protect source figures.');}}
+    old.periods=mergeList(old.periods,add.periods,x=>x.id,(a,b)=>mergeObjects(a,b,'Period '+a.id));
+    old.statements=mergeList(old.statements,add.statements,stableStatementKey,(a,b)=>{
+      const out={...a};out.page=mergeText(a.page,b.page,'Statement page '+a.title);
+      out.columns=mergeList(a.columns,b.columns,x=>x.id,(x,y)=>mergeObjects(x,y,'Column '+x.id));
+      out.lines=mergeList(a.lines,b.lines,stableLineKey,(x,y)=>{
+        if(bsaFSNormKey(x.label)!==bsaFSNormKey(y.label)){conflict('Ambiguous line identity: '+x.label+' / '+y.label);return x;}
+        const z={...x};for(const f of ['label','kind','indent','note','page','standard','category','description','recognition','measurement','presentation','judgments','misconceptions'])z[f]=mergeText(x[f],y[f],'Line '+x.label+' / '+f);
+        z.values=mergeObjects(x.values||{},y.values||{},'Line '+x.label+' figures');
+        z.noteRefs=[...new Set([...(x.noteRefs||[]),...(y.noteRefs||[])])];z.standards=[...new Set([...(x.standards||[]),...(y.standards||[])])];return z;
+      });return out;
+    });
+    old.notes=mergeList(old.notes,add.notes,x=>x.number?('num:'+x.number):('title:'+bsaFSNormKey(x.title)),(a,b)=>{
+      const out={...a};for(const key of ['number','title','page','text','standard'])out[key]=mergeText(a[key],b[key],'Note '+a.title+' / '+key);
+      out.tables=mergeList(a.tables,b.tables,x=>x.id,(x,y)=>mergeObjects(x,y,'Table '+x.title));
+      out.subnotes=mergeList(a.subnotes,b.subnotes,x=>x.id||bsaFSNormKey(x.title),(x,y)=>mergeObjects(x,y,'Subnote '+x.title));return out;
+    });
+    for(const key of ['policies','judgments','standards'])old[key]=mergeList(old[key],add[key],x=>x.id||x.code||bsaFSNormKey(x.title),(a,b)=>mergeObjects(a,b,key+' '+(a.title||a.code)));
+    if(add.auditorReport)old.auditorReport=old.auditorReport?mergeObjects(old.auditorReport,add.auditorReport,'Auditor report'):add.auditorReport;
+    old.source=mergeObjects(old.source||{},add.source||{},'Source metadata');
+    old.format=BSA_FS_V2;old.verified=false;
+    return {merged:old,issues,addedPeriods:old.periods.length-(existing.periods?.length||bsaFSPeriods(existing).length),
+      addedStatements:old.statements.length-(existing.statements||[]).length,addedNotes:old.notes.length-(existing.notes||[]).length};
+  }
+  function bsaFSNoteRefs(line){return [...new Set([...(line.noteRefs||[]),...String(line.note||'').split(/,|\band\b|&/i).map(x=>x.trim())].filter(Boolean))];}
+  function bsaFSValidation(report){
+    const periods=bsaFSPeriods(report),issues=[],noteKeys=new Set(),seen=new Set();
+    for(const n of report.notes||[]){const number=bsaFSNoteNumber(n);if(number)noteKeys.add(bsaFSNormKey(number));if(n.id)noteKeys.add(bsaFSNormKey(n.id));}
+    const hasNotes=(report.notes||[]).length>0;
+    for(const group of report.statements||[]){
+      for(const line of group.lines||[]){const key=group.id+'|'+bsaFSNormKey(line.label)+'|'+(line.kind||'item');
+        if(seen.has(key))issues.push({level:'review',name:'Repeated label',detail:group.title+' / '+line.label+' appears more than once; may be intentional.'});seen.add(key);
+        for(const ref of bsaFSNoteRefs(line)){
+          if(!hasNotes)continue;
+          const individual=ref.match(/\d+[A-Za-z]?/g)||[ref];
+          for(const no of individual)if(!noteKeys.has(bsaFSNormKey(no))&&!(report.notes||[]).some(n=>new RegExp('(?:^|\\b)'+no+'(?:\\b|$)','i').test(n.title)))issues.push({level:'missing',name:'Note reference not imported',detail:line.label+' points to Note '+no+'. This may be an incomplete staged import.'});
+        }
+      }
+    }
+    if(!periods.length)issues.push({level:'missing',name:'No periods',detail:'Import the reporting period metadata.'});
+    if(!(report.statements||[]).length)issues.push({level:'missing',name:'No statements yet',detail:'This may be a notes-only staged batch.'});
+    if(!report.source?.title)issues.push({level:'missing',name:'Original source title missing',detail:'Attach the real report title and retain its PDF reference.'});
+    if((report.statements||[]).length&&!(report.notes||[]).length)issues.push({level:'missing',name:'No disclosure notes',detail:'Import notes separately before relying on complete report coverage.'});
+    return issues;
+  }
+  function bsaFSColumnList(group,report,shownPeriods){
+    const chosen=new Set(shownPeriods&&shownPeriods.length?shownPeriods:bsaFSPeriods(report).map(x=>x.id));
+    const p=bsaFSPeriods(report);
+    if(group.columns?.length)return group.columns.filter(c=>chosen.has(c.periodId));
+    return p.filter(x=>chosen.has(x.id)).map(x=>({id:x.id,label:x.label||x.id,periodId:x.id}));
+  }
+  const BSA_FS_IMPORT_TASKS=[
+    ['complete','Complete audited report','Extract each statement, equity component, note, and audit evidence; split into batches if long.'],
+    ['statement','Individual financial statement','Extract only the requested statement and all period/column identities, with source pages.'],
+    ['notes','Numbered notes & subnotes','Extract disclosure notes and tables with full numbered hierarchy, text and page references.'],
+    ['policies','Accounting policies','Extract the policy text, source locations and explicitly stated standard references only.'],
+    ['standards','Standards mapping','Identify cited or clearly supported standards and their exact line or note evidence, not compliance verdicts.'],
+    ['practice','Study questions','Make source-grounded practice questions with answers in a separate study-material JSON import, not invented audited accounts.'],
+    ['analysis','Financial analysis','Produce analytical computations as separate educational results with source numbers, periods, formulas and limitations.'],
+    ['verify','Verify & reconcile','Compare the JSON to original PDF pages, report differences and unsolved cases; never force agreement.']
+  ];
+  function bsaFSPrompt(task){
+    const found=BSA_FS_IMPORT_TASKS.find(x=>x[0]===task)||BSA_FS_IMPORT_TASKS[0];
+    return 'BSA Study Desk Financial Statements Lab — '+found[1]+'\n\n'+found[2]+
+    '\n\nUse the exact source files I attach, confirm the company, financial statement scope, reporting dates, currencies, units and page numbers. Never invent missing figures, policies, pages, standards or audit opinions. Preserve differences between printed figures and calculated teaching exercises.\n\n'+
+    'OUTPUT: Create and ATTACH a downloadable UTF-8 .json file. Do NOT paste JSON in chat or use a markdown code fence. State clearly if file creation is unavailable. For complete reports, statements, notes, policies or standards, use the attached bsa-financial-statements-v2 schema reference and a single JSON object with format "bsa-financial-statements-v2". Explicitly supply scope, currency and unit; do not guess. For staged batches repeat the SAME company, periodEnd, scope, currency, unit and stable IDs; populate only content actually extracted in this batch. Keep all statement values indexed by exact periods[].id or statement columns[].id; for changes in equity use separate component columns. Note unavailable data as null, not zero. Do not confuse amounts in thousands with full pesos. Preserve complete numbered notes and subnotes, tabular disclosures, key audit matters and source references only when available. A valid import is not an independent source check.\n\n'+
+    (task==='practice'?'For practice questions use the existing bsa-topic-pack-v1 schema with the exact selected dashboard subject name, and original source page/figure evidence. Deliver a separate downloadable JSON file to import through Study Library, not as original financial statement lines. Use distinct application, conceptual, numerical and analysis question patterns with verified answer keys.':
+    task==='analysis'?'Use a separate downloadable analysis JSON worksheet with labels such as derived:true, numerator, denominator, periods, source line IDs, formula, interpretation and limitations. It is NOT directly importable into original report records; never mix it with audited amounts.':
+    task==='verify'?'Use a separate downloadable JSON audit-comparison worksheet listing source page, JSON item ID, original source figure, imported figure, discrepancy and confidence. This is NOT an independent audit and does not automatically patch imported records.':
+    'Check against the original pages where possible and keep every batch independently parseable.');
+  }
+
   const bsa43Money=(v,report)=>v===null?'—':new Intl.NumberFormat('en-PH',{maximumFractionDigits:2}).format(v)+' '+report.currency+' ('+report.unit+')';
   // Statement columns carry currency / units ONCE in the heading, as in real reports.
   const bsa46Figure=v=>v===null||v===undefined?'—':v<0?'('+new Intl.NumberFormat('en-PH',{maximumFractionDigits:2}).format(Math.abs(v))+')':new Intl.NumberFormat('en-PH',{maximumFractionDigits:2}).format(v);
@@ -18114,36 +18227,41 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
     for(const [code,label] of required)if(!existing.includes(code))tests.push({name:label,good:null,detail:'Not included in this import. This may be an incomplete source, not a reporting error.'});
     return tests;
   }
-  function BSA46Statement({group,report,query}){
-    const shown=(group.lines||[]).filter(l=>!query||[l.label,l.note,l.standard,l.category].join(' ').toLowerCase().includes(query.toLowerCase()));
+  function BSA46Statement({group,report,query,periodIds,onSelectLine,onSelectNote}){
+    const shown=(group.lines||[]).filter(l=>!query||[l.label,l.note,l.standard,l.category,l.description].join(' ').toLowerCase().includes(query.toLowerCase()));
     if(!shown.length)return null;
-    const current=bsa46ReportYear(report.periodEnd,'Current'),previous=bsa46ReportYear(report.comparativePeriodEnd,String(Number(current)-1));
-    const asAt=/financial-position|balance-sheet/i.test(group.type)?'As at ':'For the year ended ';
-    const date=report.periodEnd?.length===10?new Date(report.periodEnd+'T12:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}):String(report.periodEnd);
+    const cols=bsaFSColumnList(group,report,periodIds);
+    const periods=bsaFSPeriods(report);
+    const current=bsa46ReportYear(report.periodEnd,'Current');
+    const asAt=/financial-position|balance-sheet/i.test(group.type)?'As at ':'For the period ended ';
     const rows=shown.map((line,i)=>{
-      const kind=bsa46StatementKind(line);
-      return h('tr',{key:line.id||i,className:'bsa46-row bsa46-'+kind+' bsa46-indent-'+Math.min(3,Math.max(0,line.indent||0))},
-        h('td',null,line.label),h('td',{className:'bsa46-note-cell'},line.note||''),
-        h('td',{className:'bsa46-number'},kind==='section'?'':bsa46Figure(line.amount)),
-        h('td',{className:'bsa46-number'},kind==='section'?'':bsa46Figure(line.comparative)));
+      const kind=bsa46StatementKind(line),values=bsaFSLineValues(report,line),refs=bsaFSNoteRefs(line);
+      return h('tr',{key:line.id||i,className:'bsa46-row bsa46-'+kind+' bsa46-indent-'+Math.min(6,Math.max(0,line.indent||0))},
+        h('th',{scope:'row',className:'bsa-fs-sticky-account'},kind==='section'?line.label:h('button',{type:'button',className:'bsa-fs-account-open',onClick:()=>onSelectLine?.(group,line)},line.label)),
+        h('td',{className:'bsa46-note-cell'},refs.length?h('button',{type:'button',className:'bsa-fs-note-open',onClick:()=>onSelectNote?.(refs[0])},refs.join(', ')):''),
+        cols.map(c=>h('td',{key:c.id,className:'bsa46-number'},kind==='section'?'':bsa46Figure(values[c.id]??null))));
     });
     return h('article',{className:'bsa46-statement',key:group.id},
       h('header',{className:'bsa46-statement-heading'},h('span',{className:'bsa46-company'},report.company),
-        h('h3',null,group.title),h('p',null,asAt+date),
+        h('h3',null,group.title),h('p',null,asAt+report.periodEnd),
         h('small',null,report.currency+' · '+report.unit+(group.page?' · Source PDF page '+group.page:''))),
       h('div',{className:'bsa46-table-scroll'},
-        h('table',{className:'bsa46-statement-table'},
-          h('colgroup',null,h('col',{className:'bsa46-col-account'}),h('col',{className:'bsa46-col-note'}),h('col',{className:'bsa46-col-amt'}),h('col',{className:'bsa46-col-amt'})),
-          h('thead',null,h('tr',null,h('th',{scope:'col'},'Particulars'),h('th',{scope:'col'},'Note'),h('th',{scope:'col'},current),h('th',{scope:'col'},previous))),
+        h('table',{className:'bsa46-statement-table bsa-fs-multiyear'},
+          h('thead',null,h('tr',null,h('th',{scope:'col',className:'bsa-fs-sticky-account'},'Particulars'),h('th',{scope:'col'},'Note'),cols.map(c=>{const p=periods.find(x=>x.id===c.periodId);return h('th',{key:c.id,scope:'col'},c.label+(c.component?' · '+c.component:'')+(p&&(p.currency!==report.currency||p.unit!==report.unit)?' · '+p.currency+' ('+p.unit+')':''));}))),
           h('tbody',null,rows))),
-      h('small',{className:'bsa46-unverified'},'Imported figures · check against the original source before using for assignments or decisions'));
+      h('small',{className:'bsa46-unverified'},'Imported statement data · arithmetic and PDF comparison are separate checks'));
   }
   function BSA46Checks({report}){
-    const tests=bsa46CrossChecks(report);return h('section',{className:'bsa46-checks','aria-label':'Financial statement validation checks'},
-      h('strong',null,'Statement checks'),
-      h('p',null,'Arithmetic tests use imported totals only. Passing does not verify the audit report, classifications, notes or accounting-standard compliance.'),
-      tests.length?tests.map((t,i)=>h('div',{key:i,className:'bsa46-check '+(t.good===null?'unavailable':t.good?'ok':'issue')},h('span',null,t.good===null?'—':t.good?'✓':'!'),h('div',null,h('strong',null,t.name),h('small',null,t.detail)))):h('small',null,'No matching statement subtotals to check. Confirm source labels and supply totals.'));
+    const tests=bsa46CrossChecks(report),issues=bsaFSValidation(report);
+    return h('section',{className:'bsa46-checks','aria-label':'Financial statement validation checks'},
+      h('strong',null,'Validation & source integrity'),
+      h('p',null,'Schema accepted: yes. Arithmetic tests inspect imported totals only. The dashboard has NOT independently compared figures to the original PDF.'),
+      h('p',{className:'muted small'},'Reporting periods: '+bsaFSPeriods(report).map(p=>p.label).join(', ')+' · Format: '+(report.format||'legacy')),
+      tests.length?tests.map((t,i)=>h('div',{key:'t'+i,className:'bsa46-check '+(t.good===null?'unavailable':t.good?'ok':'issue')},h('span',null,t.good===null?'—':t.good?'✓':'!'),h('div',null,h('strong',null,t.name),h('small',null,t.detail)))):
+      h('small',null,'No matching report totals available for arithmetic tests.'),
+      issues.length?h('details',{className:'bsa-fs-validation-issues'},h('summary',null,issues.length+' missing / review warnings'),issues.map((issue,i)=>h('p',{key:i},h('strong',null,issue.name+': '),issue.detail))):h('p',{className:'muted small'},'No basic metadata/duplicate-reference warnings found. This is NOT a source-verification result.'));
   }
+
   function bsa43Tasks(report,standard){
     const arr=[];
     const search=bsa43Text(standard,100).toLowerCase();
@@ -18185,6 +18303,40 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       else sessionStorage.removeItem(key);
       return true;}catch(_){return value===undefined?'':false;}
   }
+  function bsaFSFindNote(report,ref){
+    const k=bsaFSNormKey(ref);if(!k)return null;
+    return (report.notes||[]).find(n=>bsaFSNormKey(bsaFSNoteNumber(n))===k||bsaFSNormKey(n.id)===k||bsaFSNormKey(n.title)===k||new RegExp('^note\\s*'+k+'(?:\\b|$)','i').test(n.title||''))||null;
+  }
+  function BSAFSNoteDetails({note,selected}){
+    return h('details',{key:note.id,className:'bsa43-note',open:selected||undefined},
+      h('summary',null,(note.number?'Note '+note.number+' — ':'')+note.title+(note.standard?' · '+note.standard:'')),
+      h('small',null,'Source PDF page '+(note.page||'not provided')),
+      h('p',{className:'bsa-fs-note-text'},note.text||'No extracted text in this import.'),
+      (note.subnotes||[]).map(sub=>h('details',{className:'bsa-fs-subnote',key:sub.id},h('summary',null,[sub.number,sub.title].filter(Boolean).join(' — ')),
+        h('small',null,sub.page?'Page '+sub.page:''),h('p',{className:'bsa-fs-note-text'},sub.text))),
+      (note.tables||[]).map(t=>h('div',{className:'bsa46-table-scroll bsa-fs-notetable',key:t.id},h('strong',null,t.title||'Disclosure table'),
+        h('table',{className:'bsa46-statement-table'},h('thead',null,h('tr',null,h('th',null,'Particulars'),(t.columns||[]).map(c=>h('th',{key:c.id},c.label)))),
+          h('tbody',null,(t.rows||[]).map(r=>h('tr',{key:r.id},h('th',{scope:'row'},r.label),
+            (t.columns||[]).map(c=>h('td',{key:c.id},typeof r.values?.[c.id]==='number'?bsa46Figure(r.values[c.id]):String(r.values?.[c.id]??'—'))))))))));
+  }
+  function BSAFSAccountInspector({report,picked,onTutor,onNote}){
+    if(!picked)return h('div',{className:'bsa-fs-inspector-empty'},'Select an account in the statement to inspect its reported figures, note references and available accounting policies.');
+    const {group,line}=picked,values=bsaFSLineValues(report,line),periods=bsaFSPeriods(report),refs=bsaFSNoteRefs(line),
+      extraCols=(group.columns||[]).filter(c=>c.component);
+    const related=[...new Set([...(line.standards||[]),line.standard].filter(Boolean))];
+    return h('section',{className:'bsa-fs-inspector','aria-label':'Account inspector'},
+      h('span',{className:'v2-eyebrow'},'SOURCE-CONNECTED ACCOUNT INSPECTOR'),h('h3',null,line.label),
+      h('p',{className:'muted small'},group.title+' · PDF page '+(line.page||group.page||'unspecified')),
+      report.source?.url&&/^https:\/\//i.test(report.source.url)&&/^\d+$/.test(line.page||group.page||'')&&h('a',{href:report.source.url.split('#')[0]+'#page='+(line.page||group.page),target:'_blank',rel:'noopener noreferrer'},'Open source page (PDF viewer numbering may differ)'),
+      h('div',{className:'bsa-fs-inspector-amounts'},(extraCols.length?extraCols.map(c=>({id:c.id,label:c.label+(c.component?' · '+c.component:'')})):periods).map(p=>h('div',{key:p.id},h('small',null,p.label),h('strong',null,bsa46Figure(values[p.id]??null))))),
+      related.length?h('p',null,h('strong',null,'Tagged standards (not a compliance finding): '),related.join(', ')):null,
+      refs.length?h('div',{className:'bsa43-fs-actions'},refs.map(ref=>h('button',{key:ref,className:'btn ghost',onClick:()=>onNote(ref)},'Open Note '+ref))):null,
+      [['description','Reported account explanation'],['recognition','Recognition'],['measurement','Measurement'],['presentation','Presentation'],['judgments','Significant judgments'],['misconceptions','Common misconception']]
+        .filter(([k])=>line[k]).map(([k,title])=>h('div',{className:'bsa-fs-inspector-field',key:k},h('strong',null,title),h('p',null,line[k]))),
+      h('p',{className:'muted small'},'Evidence shown above comes from imported JSON, not independently source-verified. Explanations absent from the JSON must be checked in the PDF or with Tutor.'),
+      h('button',{className:'btn primary',onClick:()=>onTutor(group,line)},'Ask Tutor about this account'));
+  }
+
   function BSA43FinancialStatements({subject,update,toast,go,init}){
     const reports=Array.isArray(subject.fsReports)?subject.fsReports:[];
     const [tab,setTab]=useState(()=>['reports','explore','practice','standards'].includes(init?.tab)?init.tab:'reports'),
@@ -18193,8 +18345,15 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       [pdfUrl,setPdfUrl]=useState(''),[selectedStandard,setSelectedStandard]=useState(init?.standard||''),
       [chosenTask,setChosenTask]=useState(init?.taskId||''),
       [attempt,setAttempt]=useState(()=>init?.reportId&&init?.taskId?bsa26FsDraft(subject.id,init.reportId,init.taskId):''),[reveal,setReveal]=useState(false),
-      [lineQuery,setLineQuery]=useState(''),[ownNote,setOwnNote]=useState(''),[ownPage,setOwnPage]=useState('');
+      [lineQuery,setLineQuery]=useState(''),[noteQuery,setNoteQuery]=useState(''),[shownPeriodIds,setShownPeriodIds]=useState([]),[selectedLine,setSelectedLine]=useState(null),[selectedNote,setSelectedNote]=useState(''),
+      [importMode,setImportMode]=useState('merge'),[promptTask,setPromptTask]=useState('complete'),[ownNote,setOwnNote]=useState(''),[ownPage,setOwnPage]=useState('');
     const report=reports.find(x=>x.id===activeId)||reports[0]||null;
+    const displayPeriods=report?bsaFSPeriods(report):[];
+    const visiblePeriodIds=shownPeriodIds.length?shownPeriodIds:displayPeriods.slice(0,2).map(x=>x.id);
+    const pickedLine=selectedLine&&report?(()=>{const group=(report.statements||[]).find(g=>g.id===selectedLine.groupId),line=group?.lines?.find(l=>l.id===selectedLine.lineId);return group&&line?{group,line}:null;})():null;
+    const existingPending=pending?reports.find(r=>bsaFSNormKey(r.company)===bsaFSNormKey(pending.company)&&r.periodEnd===pending.periodEnd&&r.scope===pending.scope):null;
+    let mergePreview=null,mergeError='';
+    if(existingPending&&pending){try{mergePreview=bsaFSMerge(existingPending,pending)}catch(e){mergeError=e.message||String(e)}}
     const fileRef=useRef(null),pdfRef=useRef(null);
     useEffect(()=>()=>{if(pdfRef.current)URL.revokeObjectURL(pdfRef.current)},[]);
     const inspect=(data)=>{try{setPending(bsa43ParseReport(JSON.parse(data)));setErr('')}catch(e){setPending(null);setErr(e.message||String(e))}};
@@ -18204,12 +18363,18 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){setErr('Choose a PDF document.');return;}
       if(pdfRef.current)URL.revokeObjectURL(pdfRef.current);
       pdfRef.current=URL.createObjectURL(f);setPdfUrl(pdfRef.current);setErr('');e.target.value='';};
-    const commit=()=>{if(!pending)return;const duplicate=reports.find(x=>String(x?.company||'').toLowerCase()===pending.company.toLowerCase()&&x?.periodEnd===pending.periodEnd&&x?.scope===pending.scope);
-      if(duplicate&&JSON.stringify({...duplicate,id:'',importedAt:0,share:false,verified:false})===JSON.stringify({...pending,id:'',importedAt:0,share:false,verified:false})){toast('This report is already imported; no duplicate was added.');return;}
-      if(duplicate&&!window.confirm('A report for the same entity, period, and scope exists. Replace its source material? Personal practice attempts will be retained.'))return;
-      const saved={...pending,id:duplicate?.id||pending.id,importedAt:Date.now(),share:!!duplicate?.share,verified:false};
+    const commit=()=>{
+      if(!pending)return;
+      const duplicate=existingPending;
+      if(duplicate&&importMode==='new'){setErr('Matching report already exists. Choose Merge safe additions or Replace after backup.');return;}
+      if(duplicate&&importMode==='merge'&&(!mergePreview||mergeError)){setErr(mergeError||'Could not safely merge this batch.');return;}
+      if(duplicate&&importMode==='replace'&&!window.confirm('REPLACE the existing report source records for this company and year? Export a complete study-data backup first. Existing attempts stay but their source IDs may change.'))return;
+      const base=duplicate&&importMode==='merge'?mergePreview.merged:pending;
+      const saved={...base,id:duplicate?.id||pending.id,importedAt:Date.now(),share:false,verified:false};
       update(s=>{s.fsReports=s.fsReports||[];s.fsReports=duplicate?s.fsReports.map(r=>r.id===duplicate.id?saved:r):[...s.fsReports,saved]});
-      setActiveId(saved.id);setPending(null);setRaw('');setTab('explore');toast('Report imported as unverified source data. Check it against the original PDF.');};
+      setActiveId(saved.id);setSelectedLine(null);setShownPeriodIds([]);setPending(null);setRaw('');setTab('explore');
+      toast(duplicate&&importMode==='merge'?'Staged batch merged. Existing conflicting values were preserved; review warnings before trusting the result.':'Report imported. Source figures remain unverified until PDF comparison.');
+    };
     const remove=()=>{if(!report||!window.confirm('Remove this imported report? Export your full study-data backup first. Associated practice attempts will be retained.'))return;
       update(s=>{s.fsReports=(s.fsReports||[]).filter(x=>x.id!==report.id)});setActiveId('');setTab('reports');};
     const share=checked=>{if(!report)return;if(checked&&!window.confirm('Publish this report\'s statement lines and notes to the Shared Dashboard next time you republish? Your practice attempts will stay private.'))return;
@@ -18241,23 +18406,33 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       tab==='reports'&&h('div',{className:'bsa43-fs-columns'},
         h('section',{className:'panel bsa43-fs-import'},h('h2',null,'Import a financial statement'),
           h('p',{className:'muted'},'A JSON import creates searchable financial records. The original audited PDF is supporting evidence, not an automatically verified answer key.'),
-          h('div',{className:'bsa45-fs-prompt-link'},h('button',{className:'btn primary',onClick:async()=>toast(await copyText(BSA45_FS_PROMPT)?'Financial Statements JSON prompt copied. Attach the audited PDF to your AI tool.':'Copy unavailable: use Import Center for the prompt.')},'Copy Financial Statements AI prompt'),h('button',{className:'btn ghost',onClick:()=>go('library',{tab:'hub'})},'See all import prompts')),
+          h('div',{className:'bsa45-fs-prompt-link bsa-fs-prompt-controls'},
+            h('label',null,'AI extraction task',h('select',{value:promptTask,onChange:e=>setPromptTask(e.target.value)},BSA_FS_IMPORT_TASKS.map(t=>h('option',{key:t[0],value:t[0]},t[1])))),
+            h('button',{className:'btn primary',onClick:async()=>toast(await copyText(bsaFSPrompt(promptTask))?'Task-specific prompt copied. Attach schema reference and source PDF to AI.':'Copy unavailable.')},'Copy downloadable-JSON prompt'),
+            h('button',{className:'btn ghost',onClick:()=>go('library',{tab:'hub'})},'All import prompts')),
           h('div',{className:'bsa43-fs-actions'},
             h('label',{className:'btn'},'Choose JSON file',h('input',{type:'file',accept:'.json,application/json',onChange:readFile,hidden:true})),
-            h('button',{type:'button',className:'btn',onClick:()=>{const text=JSON.stringify(BSA43_FS_SAMPLE,null,2);setRaw(text);inspect(text)}},'Try fictional example'),
-            h('button',{type:'button',className:'btn ghost',onClick:()=>{navigator.clipboard?.writeText(JSON.stringify(BSA43_FS_SAMPLE,null,2)).then(()=>toast('Example schema copied')).catch(()=>setRaw(JSON.stringify(BSA43_FS_SAMPLE,null,2))) }},'Copy JSON template')),
-          h('label',null,'Paste report JSON',h('textarea',{rows:8,value:raw,onChange:e=>{setRaw(e.target.value);setPending(null);setErr('')},placeholder:'{ "format": "bsa-financial-statements-v1", "company": "...", ... }'})),
+            h('button',{type:'button',className:'btn',onClick:()=>{const text=JSON.stringify(BSA43_FS_SAMPLE,null,2);setRaw(text);inspect(text)}},'Try legacy v1 example'),
+            h('button',{type:'button',className:'btn ghost',onClick:()=>bsaResourceDownload({filename:'SYNTHETIC-financial-statements-v2-full.json',type:'application/json',body:JSON.stringify(BSA_FS_V2_SAMPLE,null,2)})},'Download fictional v2 example'),
+            h('button',{type:'button',className:'btn ghost',onClick:()=>bsaResourceDownload({filename:'FINANCIAL_STATEMENTS_V2_SCHEMA.md',type:'text/markdown',body:BSA_FS_V2_GUIDE})},'Download v2 schema guide')),
+          h('label',null,'Paste report JSON',h('textarea',{rows:8,value:raw,onChange:e=>{setRaw(e.target.value);setPending(null);setErr('')},placeholder:'{ "format": "bsa-financial-statements-v2", "company": "...", ... }'})),
+          h('label',null,'When this company/period already exists',h('select',{value:importMode,onChange:e=>setImportMode(e.target.value)},[['merge','Merge missing records (recommended)'],['replace','Replace report after confirmation'],['new','New report only (reject duplicates)']].map(([value,label])=>h('option',{key:value,value},label)))),
           h('div',{className:'bsa43-fs-actions'},h('button',{className:'btn primary',disabled:!raw.trim(),onClick:()=>inspect(raw)},'Check JSON'),
-            pending&&h('button',{className:'btn primary',onClick:commit},'Import checked report')),
+            pending&&h('button',{className:'btn primary',disabled:!!mergeError&&importMode==='merge',onClick:commit},existingPending&&importMode==='merge'?'Merge checked batch':'Import checked report')),
           pending&&h('div',{className:'bsa43-fs-preview',role:'status'},h('strong',null,pending.company+' · '+pending.periodEnd),
             h('p',null,pending.statements.length+' statements · '+pending.statements.reduce((n,g)=>n+g.lines.length,0)+' line items · '+pending.notes.length+' notes. Source verification: pending.'),
-            h('p',{className:'muted small'},'Reporting units: '+pending.currency+' ('+pending.unit+'). Check year, group vs separate statements, comparatives, negatives, and note pages before relying on values.'),h(BSA46Checks,{report:pending})),
+            h('p',{className:'muted small'},'Reporting units: '+pending.currency+' ('+pending.unit+'). Periods: '+bsaFSPeriods(pending).map(p=>p.label).join(', ')+'. Figures are not source-verified.'),
+            existingPending&&h('p',null,mergeError?'Merge blocked: '+mergeError:mergePreview?'Existing report detected. Merge will add '+mergePreview.addedPeriods+' periods, '+mergePreview.addedStatements+' statements, '+mergePreview.addedNotes+' notes. Conflicts: '+mergePreview.issues.length:'Existing report detected.'),
+            mergePreview?.issues?.length>0&&h('details',{className:'bsa-fs-merge-warnings'},h('summary',null,'Review '+mergePreview.issues.length+' values retained from existing report'),mergePreview.issues.map((x,i)=>h('p',{key:i},x))),
+            h(BSA46Checks,{report:pending})),
           err&&h('p',{className:'bsa43-fs-error',role:'alert'},err)),
         h('section',{className:'panel'},h('h2',null,'Your report library'),
           reports.length?reports.map(r=>h('div',{className:'bsa43-report-card',key:r.id},h('strong',null,r.company),
             h('small',null,r.periodEnd+' · '+r.scope),h('small',{className:'muted'},'Figures not independently source-verified'),
             h('div',{className:'bsa43-fs-actions'},h('button',{className:'btn',onClick:()=>{setActiveId(r.id);setTab('explore')}},'Explore'),
-              h('button',{className:'btn',onClick:()=>{setActiveId(r.id);setTab('practice');setChosenTask('')}},'Practice')))):
+              h('button',{className:'btn',onClick:()=>{setActiveId(r.id);setTab('practice');setChosenTask('')}},'Practice'),
+              h('button',{className:'btn ghost',onClick:()=>bsaResourceDownload({filename:'FS-'+bsaFSNormKey(r.company).replace(/ /g,'-')+'-'+r.periodEnd+'.json',body:JSON.stringify(r,null,2),type:'application/json'})},'Export JSON'),
+              h('button',{className:'btn ghost',onClick:()=>{setActiveId(r.id);setTab('explore');}},'Manage')))):
           h('p',{className:'muted'},'No imported reports yet. Try the fictional JSON example to learn the workflow.'),
           h('hr'),h('h3',null,'Original PDF'),h('p',{className:'muted small'},'Open a PDF on this device for comparison. The PDF is not uploaded to a server or permanently stored; import validated JSON to keep searchable figures.'),
           h('label',{className:'btn'},'Open local PDF',h('input',{type:'file',accept:'.pdf,application/pdf',hidden:true,onChange:openPdf})),
@@ -18265,18 +18440,23 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
           h('p',{className:'muted small'},'If you have a public official PDF URL, include it as source.url in the JSON.'))),
       tab!=='reports'&&!report&&h('div',{className:'panel bsa43-fs-empty'},h('h2',null,'Import a report to begin'),h('p',null,'Explore, Practice and Apply standards all use the same approved source data.'),h('button',{className:'btn primary',onClick:()=>setTab('reports')},'Import a financial statement')),
       tab!=='reports'&&report&&h('div',{className:'bsa43-fs-work'},
-        h('div',{className:'bsa43-fs-context'},h('label',null,'Current report',h('select',{value:report.id,onChange:e=>{setActiveId(e.target.value);setChosenTask('');setReveal(false)}},reports.map(r=>h('option',{key:r.id,value:r.id},r.company+' · '+r.periodEnd)))),
+        h('div',{className:'bsa43-fs-context'},h('label',null,'Current report',h('select',{value:report.id,onChange:e=>{setActiveId(e.target.value);setChosenTask('');setReveal(false);setSelectedLine(null);setShownPeriodIds([]);setSelectedNote('')}},reports.map(r=>h('option',{key:r.id,value:r.id},r.company+' · '+r.periodEnd)))),
           h('span',{className:'muted small'},report.currency+' ('+report.unit+') · '+report.scope),
           report.source?.url&&h('a',{href:report.source.url,target:'_blank',rel:'noopener noreferrer'},'Open original PDF ↗')),
         tab==='explore'&&h('div',{className:'bsa43-fs-columns bsa46-fs-explore'},
           h('section',{className:'panel'},h('h2',null,'Explore reported figures'),h('label',null,'Find an item or accounting standard',h('input',{type:'search',value:lineQuery,onChange:e=>setLineQuery(e.target.value),placeholder:'Search revenue, PPE, PFRS 15…'})),
-            h('div',{className:'bsa46-sheets'},(report.statements||[]).map(g=>h(BSA46Statement,{key:g.id,group:g,report,query:lineQuery}))),
+            h('details',{className:'bsa-fs-period-chooser'},h('summary',null,'Choose comparative periods ('+visiblePeriodIds.length+' shown)'),
+              h('div',{className:'bsa-fs-period-options'},displayPeriods.map(p=>h('label',{key:p.id},h('input',{type:'checkbox',checked:visiblePeriodIds.includes(p.id),onChange:e=>{const curr=visiblePeriodIds;const next=e.target.checked?[...curr,p.id]:curr.filter(x=>x!==p.id);if(next.length)setShownPeriodIds(next);}}),p.label+(p.restated?' · Restated':''))))),
+            h('div',{className:'bsa46-sheets'},(report.statements||[]).map(g=>h(BSA46Statement,{key:g.id,group:g,report,query:lineQuery,periodIds:visiblePeriodIds,
+              onSelectLine:(group,line)=>setSelectedLine({groupId:group.id,lineId:line.id}),onSelectNote:setSelectedNote}))),
             !lineQuery&&h(BSA46Checks,{report}),
             h('div',{className:'bsa46-print-actions'},h('button',{type:'button',className:'btn',onClick:()=>window.print()},'Print statements / Save PDF'),
               h('small',null,'Financial statement presentation is preserved when printing. Totals remain source-supplied, not auto-created.'))),
           h('section',{className:'panel'},h('h2',null,'Notes & audit references'),h('p',{className:'muted small'},'Imported summaries are not a substitute for reading the actual audited disclosures.'),
-            (report.notes||[]).length?(report.notes||[]).map(n=>h('details',{key:n.id,className:'bsa43-note'},h('summary',null,n.title+(n.standard?' · '+n.standard:'')),
-              h('small',null,'Page '+(n.page||'unspecified')),h('p',null,n.text))):h('p',{className:'muted'},'No notes in this JSON.'),
+            selectedNote&&h('p',{className:'bsa-fs-open-note'},'Requested note: '+selectedNote+(bsaFSFindNote(report,selectedNote)?' — expanded below':' — not included in this batch')),
+            h('label',null,'Search disclosures',h('input',{type:'search',value:noteQuery,onChange:e=>setNoteQuery(e.target.value)})),
+            (report.notes||[]).length?(report.notes||[]).filter(n=>!noteQuery||bsaFSFindNote(report,selectedNote)?.id===n.id||JSON.stringify(n).toLowerCase().includes(noteQuery.toLowerCase())).map(n=>h(BSAFSNoteDetails,{key:n.id,note:n,selected:!!selectedNote&&bsaFSFindNote(report,selectedNote)?.id===n.id})):h('p',{className:'muted'},'No notes in this JSON.'),
+            h('hr'),h(BSAFSAccountInspector,{report,picked:pickedLine,onNote:setSelectedNote,onTutor:(group,line)=>go('ask',{focus:{kind:'fs-account',id:report.id,statementId:group.id,lineId:line.id}})}),
             h('hr'),h('label',{className:'bsa43-fs-check'},h('input',{type:'checkbox',checked:!!report.share,onChange:e=>share(e.target.checked)}),'Include report in next Shared Dashboard publication'),
             h('button',{type:'button',className:'btn ghost',onClick:remove},'Remove this report'))),
         tab==='practice'&&h('div',{className:'bsa43-fs-columns'},
@@ -20368,6 +20548,129 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       onMini:()=>setDockMini(v=>!v),onHide:()=>setDockHidden(true),
       onReturn:()=>{setDockHidden(false);go('routine')}});
   }
+  /* V1.6: One subject-scoped Pomodoro front end over the existing global focus
+     timer. It deliberately reuses FocusBar; no second clock or study log is made. */
+  const BSA250_POMODORO_PREF='bsa_pomodoro_settings_v1';
+  function bsa250PomodoroPrefs(subjectId){
+    const all=bsa228ReadJson(BSA250_POMODORO_PREF,{});
+    const raw=all&&all[subjectId]&&typeof all[subjectId]==='object'?all[subjectId]:{};
+    const n=(v,f,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))?Math.round(Number(v)):f));
+    return {work:n(raw.work,25,5,180),short:n(raw.short,5,1,30),long:n(raw.long,15,5,60),longEvery:n(raw.longEvery,4,2,8),topicId:typeof raw.topicId==='string'?raw.topicId:''};
+  }
+  function bsa250Clock(ms){const sec=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+  function BSA250Pomodoro({subject,go,toast}){
+    const timer=useTimer();
+    useTick(1000);
+    const [prefs,setPrefs]=useState(()=>bsa250PomodoroPrefs(subject.id));
+    const [draft,setDraft]=useState(()=>{const p=bsa250PomodoroPrefs(subject.id);return {work:String(p.work),short:String(p.short),long:String(p.long),longEvery:String(p.longEvery)}});
+    const [notice,setNotice]=useState('');
+    useEffect(()=>{const p=bsa250PomodoroPrefs(subject.id);setPrefs(p);setDraft({work:String(p.work),short:String(p.short),long:String(p.long),longEvery:String(p.longEvery)});setNotice('')},[subject.id]);
+    const save=patch=>{
+      const next={...prefs,...patch};
+      const all=bsa228ReadJson(BSA250_POMODORO_PREF,{});
+      all[subject.id]=next;
+      if(!bsa228WriteJson(BSA250_POMODORO_PREF,all))setNotice('Your settings could not be saved on this device. The current timer can still run.');
+      setPrefs(next);return next;
+    };
+    const bounds={work:[5,180],short:[1,30],long:[5,60],longEvery:[2,8]};
+    const commit=(key,raw)=>{
+      const [min,max]=bounds[key],num=Number(raw);
+      const value=Math.max(min,Math.min(max,Number.isFinite(num)?Math.round(num):({work:25,short:5,long:15,longEvery:4}[key])));
+      setDraft(d=>({...d,[key]:String(value)}));save({[key]:value});
+    };
+    const selectedTopic=(subject.topics||[]).find(t=>t.id===prefs.topicId);
+    const activeTimer=!!timer&&timer.subjectId===subject.id;
+    const otherTimer=!!timer&&timer.subjectId!==subject.id;
+    const elapsed=activeTimer?timerElapsed(timer):0;
+    const remaining=activeTimer?Math.max(0,(Number(timer.mins)||0)*60000-elapsed):prefs.work*60000;
+    const progress=activeTimer?Math.min(100,elapsed/Math.max(1,(Number(timer.mins)||1)*60000)*100):0;
+    const guided=useMemo(()=>bsa33Journey(subject).session,[subject]);
+    const guidedBusy=!!(guided&&bsa212Guided(guided)&&!guided.focusSaved&&!guided.focusEnded);
+    const showFloating=()=>window.dispatchEvent(new Event('bsa:show-timer'));
+    const saveLeave=()=>{if(activeTimer&&timer.running)setTimerState({...timer,running:false,acc:timerElapsed(timer)});window.dispatchEvent(new Event('bsa:hide-timer'));setNotice('Session saved and paused. Resume it here whenever you are ready.');};
+    const endSave=()=>{const question=timer.phase==='break'?'End this break and close the timer?':'End this session and save eligible active focus minutes?';if(window.confirm(question))window.dispatchEvent(new Event('bsa:finish-timer'));};
+    const pauseResume=()=>{
+      if(!activeTimer)return;
+      setTimerState(timer.running?{...timer,running:false,acc:timerElapsed(timer)}:{...timer,running:true,start:Date.now()});
+      showFloating();
+    };
+    const start=()=>{
+      const work=Math.max(5,Math.min(180,Math.round(Number(draft.work)||prefs.work)));
+      const short=Math.max(1,Math.min(30,Math.round(Number(draft.short)||prefs.short)));
+      const long=Math.max(5,Math.min(60,Math.round(Number(draft.long)||prefs.long)));
+      const longEvery=Math.max(2,Math.min(8,Math.round(Number(draft.longEvery)||prefs.longEvery)));
+      const config=save({work,short,long,longEvery});
+      setDraft({work:String(work),short:String(short),long:String(long),longEvery:String(longEvery)});
+      if(timer){
+        if(otherTimer){setNotice('You have an unfinished timer for another subject. Switch back to that subject to resume or finish it before starting a new Pomodoro.');return;}
+        if(activeTimer){
+          if(timer.pomo){if(!timer.running)pauseResume();else showFloating();setNotice('Your existing Pomodoro is ready. The floating timer is visible.');}
+          else {showFloating();setNotice('A regular focus timer is already active. Finish it before starting a separate Pomodoro.');}
+          return;
+        }
+      }
+      if(guidedBusy){setNotice('You already have an active guided study plan. Resume it in Plan & Learn first so two study clocks do not run together.');go('study');return;}
+      startTimer({mins:work,topicId:config.topicId||null,subjectId:subject.id,label:'Pomodoro',pomo:{work,brk:short,long,longEvery},round:1});
+      setNotice('Pomodoro started. Your floating timer will follow you across study pages.');
+      toast('Pomodoro started · '+work+' minutes of focus');
+    };
+    const quickTool=(icon,title,desc,route,opts={})=>h('button',{type:'button',className:'bsa250-tool-card',key:title,onClick:()=>go(route,opts)},
+      h('span',{className:'bsa250-tool-icon'},h(Icon,{name:icon,size:20})),h('span',{className:'bsa250-tool-copy'},h('strong',null,title),h('small',null,desc)),h('span',{className:'bsa250-tool-arrow','aria-hidden':true},'↗'));
+    const phase=activeTimer?(timer.phase==='break'?(timer.label||'Break'):'Focus'):'';
+    const round=activeTimer&&timer.pomo?Number(timer.round)||1:null;
+    const displayConfig=activeTimer&&timer.pomo?{work:Number(timer.pomo.work)||prefs.work,short:Number(timer.pomo.brk)||prefs.short,long:Number(timer.pomo.long)||prefs.long,longEvery:Math.max(2,Math.min(8,Number(timer.pomo.longEvery)||4))}:prefs;
+    return h('section',{className:'view bsa250-page','aria-label':'Pomodoro and study tools'},
+      h('header',{className:'bsa250-hero'},
+        h('div',{className:'bsa250-hero-copy'},h('span',{className:'bsa250-eyebrow'},'FOCUS · REST · REPEAT  /  '+(subject.code||subject.name)),
+          h('h1',null,'Pomodoro & Focus'),
+          h('p',null,'Work on one small task, take a real break, then return with a clearer mind. Your timer stays connected as you move around the dashboard.'),
+          h('div',{className:'bsa250-hero-tags'},h('span',null,'◷ '+displayConfig.work+' min focus'),h('span',null,'☕ '+displayConfig.short+' min break'),h('span',null,'↻ Long break every '+displayConfig.longEvery+' rounds'))),
+        h('div',{className:'bsa250-hero-mark','aria-hidden':true},h(Icon,{name:'clock',size:34}),h('strong',null,'FOCUS'))),
+      h('div',{className:'bsa250-grid'},
+        h('section',{className:'bsa250-card bsa250-timer-card'},
+          h('div',{className:'bsa250-section-head'},h('div',null,h('span',{className:'bsa250-eyebrow'},activeTimer?'CURRENT SESSION':'READY WHEN YOU ARE'),h('h2',null,activeTimer?(timer.phase==='break'?(timer.label||'Break time'):'Focus session'):'Start a Pomodoro')),
+            h('span',{className:'bsa250-status'+(activeTimer&&timer.running?' running':'')},activeTimer?(timer.running?'Running':'Paused'):'Ready')),
+          h('div',{className:'bsa250-clock-layout'},h('div',{className:'bsa250-clock-ring','aria-label':bsa250Clock(remaining)+' remaining',style:{'--bsa250-progress':(activeTimer?progress:0)+'%'}},
+            h('div',{className:'bsa250-clock-face'},h('strong',null,bsa250Clock(remaining)),h('span',null,activeTimer?(timer.phase==='break'?'REST':'FOCUS'):'MINUTES'))),
+            h('div',{className:'bsa250-timer-details'},
+              h('strong',null,activeTimer?(timer.label||phase):(selectedTopic?.title||'Choose one task to begin')),
+              h('p',{className:'muted small'},activeTimer?(timer.pomo?'Pomodoro round '+(round||1)+' · '+(timer.phase==='break'?'Rest before the next round':'One focused work block'):'Regular focus timer'):'No need to finish everything. Focus on one topic or one requirement at a time.'),
+              activeTimer&&h('div',{className:'bsa250-progress-track','aria-label':'Timer progress'},h('span',{style:{width:progress+'%'}})),
+              activeTimer&&h('small',{className:'muted'},timer.phase==='break'?'Break time is not counted as study time.':'The timer follows you across Lectures, MCQs and Problem Sets.'),
+              !activeTimer&&h('label',{className:'bsa250-topic-field'},'Focus topic (optional)',h('select',{value:prefs.topicId||'',onChange:e=>save({topicId:e.target.value})},h('option',{value:''},'No specific topic'),(subject.topics||[]).map(t=>h('option',{key:t.id,value:t.id},[t.code,t.title||t.name].filter(Boolean).join(' · '))))))),
+          activeTimer?h('div',{className:'bsa250-actions'},
+            h('button',{type:'button',className:'btn primary',onClick:pauseResume},timer.running?'Pause timer':'Resume timer'),
+            h('button',{type:'button',className:'btn',onClick:showFloating},'Show floating timer'),
+            h('button',{type:'button',className:'btn ghost',onClick:saveLeave},'Save & Leave'),
+            h('button',{type:'button',className:'btn danger ghost',onClick:endSave},timer.phase==='break'?'End break':'End & Save'),
+            h('button',{type:'button',className:'btn ghost',onClick:()=>go('study')},'Open study plan ↗')):
+            h('div',{className:'bsa250-actions'},
+              h('button',{type:'button',className:'btn primary',onClick:start,disabled:otherTimer||guidedBusy},'Start Pomodoro ↗'),
+              h('button',{type:'button',className:'btn',onClick:()=>{const work=Math.max(5,Math.min(180,Math.round(Number(draft.work)||prefs.work)));if(timer||guidedBusy){setNotice('Finish or save your current session before starting another timer.');return;}startTimer({mins:work,topicId:prefs.topicId||null,subjectId:subject.id,label:'Focus block'});toast('Focus block started · '+work+' minutes');}},'Single focus block')),
+          otherTimer&&h('p',{className:'bsa250-notice',role:'status'},'An unfinished timer belongs to another subject. It is kept separate; switch subjects to resume it.'),
+          guidedBusy&&!activeTimer&&h('p',{className:'bsa250-notice',role:'status'},'An active guided study plan is already using its own floating timer. Resume it instead of starting a second clock.'),
+          notice&&h('p',{className:'bsa250-notice',role:'status'},notice),
+          h('p',{className:'bsa250-footnote'},'Save & Leave pauses and hides this timer; Resume shows it again. End & Save closes the session and logs eligible active focus time. Breaks do not add study minutes or mastery.')),
+        h('section',{className:'bsa250-card bsa250-settings-card'},
+          h('div',{className:'bsa250-section-head'},h('div',null,h('span',{className:'bsa250-eyebrow'},'MAKE IT YOURS'),h('h2',null,'Pomodoro settings')),h('button',{type:'button',className:'bsa250-reset',onClick:()=>{const next={work:25,short:5,long:15,longEvery:4,topicId:''};setDraft({work:'25',short:'5',long:'15',longEvery:'4'});save(next);}},'Reset to 25 / 5')),
+          h('div',{className:'bsa250-settings-grid'},
+            [['work','Focus duration','5–180 min'],['short','Short break','1–30 min'],['long','Long break','5–60 min'],['longEvery','Long break after','2–8 rounds']].map(([key,label,hint])=>h('label',{className:'bsa250-setting-field',key},h('span',null,label),h('input',{type:'number',inputMode:'numeric',min:bounds[key][0],max:bounds[key][1],step:1,value:draft[key],onChange:e=>setDraft(d=>({...d,[key]:e.target.value})),onBlur:()=>commit(key,draft[key]),onKeyDown:e=>{if(e.key==='Enter'){e.currentTarget.blur();}}}),h('small',null,hint))),
+          h('p',{className:'bsa250-help'},'After each focus block, the floating timer starts a short break. After your selected number of rounds, it starts a long break. Settings are saved separately for each subject on this device and changes apply to your next Pomodoro.'))),
+      h('section',{className:'bsa250-card bsa250-cycle-card'},h('div',{className:'bsa250-section-head'},h('div',null,h('span',{className:'bsa250-eyebrow'},'YOUR FOCUS CYCLE'),h('h2',null,'Focus, rest, repeat'))),
+        h('div',{className:'bsa250-cycle-row'},Array.from({length:displayConfig.longEvery},(_,i)=>h('div',{className:'bsa250-cycle-step'+(i===displayConfig.longEvery-1?' long':'')+(activeTimer&&timer.pomo&&i+1===round?' current':'') ,key:i},h('span',null,String(i+1).padStart(2,'0')),h('strong',null,'Focus'),h('small',null,displayConfig.work+' min'),h('i',null,'↓'),h('b',null,i===displayConfig.longEvery-1?'Long break':'Short break'),h('small',null,(i===displayConfig.longEvery-1?displayConfig.long:displayConfig.short)+' min')))),
+        h('p',{className:'bsa250-help'},'A break is for resting—not for catching up on more tasks. Stretch, drink water, or rest your eyes.')),
+      h('section',{className:'bsa250-tools-section'},h('div',{className:'bsa250-section-head'},h('div',null,h('span',{className:'bsa250-eyebrow'},'USEFUL STUDY UTILITIES'),h('h2',null,'Your study tools'),h('p',{className:'muted small'},'Quick access to the tools already built into your dashboard—no duplicate apps or extra study records.'))),
+        h('div',{className:'bsa250-tools-grid'},[
+          quickTool('pen','Scratchpad','Write quick workings and auto-save notes.','workspace',{tab:'scratch'}),
+          quickTool('calculator','Calculator','Work through percentages, interest and calculations.','toolkit',{tool:'calculator'}),
+          quickTool('book','Formula library','Find and save formulas with worked examples.','toolkit',{tool:'formulas'}),
+          quickTool('edit','Handwriting notebook','Write, draw and organize handwritten workings.','toolkit',{tool:'ink'}),
+          quickTool('music','Focus sounds & music','Open white, pink or brown noise and music.','routine'),
+          quickTool('home','Break Corner','Breathing and short activities for a real break.','break'),
+          quickTool('cards','Review due items','Retrieve flashcards and due questions.','practice',{start:'review'}),
+          quickTool('calendar','Study schedule','Plan blocks around exams and deadlines.','calendar')
+        ]))));
+  }
   function BSA228StudyRoutine({subject,go,toast}){
     const [prefs,setPrefs]=useState(()=>{
       const p=bsa228ReadJson(BSA228_ROUTINE_PREF,{});
@@ -20868,13 +21171,14 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
             h('small',{className:'muted'},'Pause stops the countdown; Hide dismisses its overlay. Finish logs eligible active minutes.')):
             h('div',{className:'bsa42-timer-actions'},
               [25,50].map(mins=>h('button',{key:mins,className:'btn '+(mins===25?'primary':''),onClick:()=>{startTimer({mins,subjectId:subject.id,topicId:topic?.id||null,label:topic?.title||'Focus'});setOpen(false)}},'Start '+mins+' min focus')),
-              h('small',{className:'muted'},'The floating timer appears immediately after you start. No second timer is created.')))));
+              h('small',{className:'muted'},'The floating timer appears immediately after you start. No second timer is created.'),
+              h('button',{className:'btn ghost',onClick:()=>{setOpen(false);go('pomodoro')}},'Pomodoro & Focus settings ↗')))));
   }
   /* Theme layouts are true navigation presentations, not just different radii.
      Each view uses the same routes and data, so changing Themes never resets work. */
   const BSA43_STEPS=[['study','Learn','01'],['practice','Practice','02'],['insights','Review','03']];
   function BSA43ThemeNavigation({theme,tab,subject,go,opts}){
-    const tabLabel={home:'Today',study:'Learn',practice:'Practice',library:'Library',insights:'Progress',psets:'Problem Sets',
+    const tabLabel={home:'Today',study:'Learn',practice:'Practice',library:'Library',insights:'Progress',pomodoro:'Pomodoro & Focus',psets:'Problem Sets',
       lectures:'Lectures',ask:'Tutor','fs-lab':'Financial Statements',vault:'Flashcards',mcq:'MCQs',rules:'References'}[tab]||tab.replace(/-/g,' ');
     if(theme==='studio')return h(BSA31StudyPath,{tab,opts,go,subject});
     const core=[['home','Today','home'],['study','Learn','lecture'],['practice','Practice','pset'],['library','Library','book'],['insights','Progress','chart']];
@@ -21211,7 +21515,6 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
     // V1.4: Utilities and quick Appearance must start hidden on EVERY visit.
     // Do not resurrect an old persisted 'open' state; this affects UI only.
     const [utilityOpen,setUtilityOpen]=useState(false);
-    useEffect(()=>setUtilityOpen(false),[nav.tab]);
     const toggleUtilities=()=>setUtilityOpen(v=>!v);
     const saveSidebar=fn=>setSidebarPrefs(old=>{const next=fn(old);try{localStorage.setItem('bsa45-sidebar-prefs',JSON.stringify(next))}catch(_){}return next});
     const toggleSidebarPin=id=>saveSidebar(v=>({...v,pinned:v.pinned.includes(id)?v.pinned.filter(x=>x!==id):v.pinned.length>=6?v.pinned:[...v.pinned,id]}));
@@ -21535,7 +21838,6 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       ["home", "Today", "home"],
       ["subjects", "My Subjects", "subjects"],
       ["study", "Plan & learn", "lecture"],
-      ["focus", "Pomodoro & Focus", "clock"],
       ["library", "Find materials", "book"],
       ["insights", "Your progress", "grade"],
       ["accounting-cycle", "Accounting Cycle", "pset"],
@@ -21555,6 +21857,7 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       ["guide", "Start here · walkthrough", "book"],
       ["break", "Break Corner", "home"],
       ["routine", "Study Routine", "calendar"],
+      ["pomodoro", "Pomodoro & Focus", "clock"],
       ["achievements", "Study Achievements", "grade"],
       ["stats-clean", "Study report", "grade"],
       ["curriculum", "Curriculum", "book"],
@@ -21576,7 +21879,7 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
     // Every route must belong to exactly one permanent sidebar section. New
     // routes automatically appear under Other features rather than vanishing.
     const navGroups = [
-      {name:"Main workflow",items:["home","roadmap","study","focus","practice","routine","library","ask"]},
+      {name:"Main workflow",items:["home","roadmap","study","practice","routine","pomodoro","library","ask"]},
       {name:"Study materials",items:["lectures","rules","vault","workspace","nlm"]},
       {name:"Practice & questions",items:["mcq","psets","accounting-lab","accounting-cycle","fs-lab"]},
       {name:"Progress & planning",items:["mistakes","insights","knowledge","stats-clean","achievements","calendar","class","grades","curriculum"]},
@@ -21594,7 +21897,7 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       const group=navGroups.find(g=>g.items.includes(nav.tab));
       if(group)setCollapsedNav(prev=>prev[group.name]?{...prev,[group.name]:false}:prev);
     },[nav.tab]);
-    const navAliases={"fs-lab":"financial statements audit reports JSON PDF import source evidence standard IFRS PFRS 18 PAS analysis",psets:"written problems problem sets worksheets",mcq:"quiz questions multiple choice mcq",vault:"flashcards recall",ask:"tutor gemini ai",calendar:"weekly planner month exam schedule",mistakes:"wrong answers review queue",insights:"analytics progress",library:"library find materials missing materials topics import study library browse organize",study:"learn session plan",focus:"pomodoro timer focus concentration study techniques teach back distraction parking lot",routine:"daily routine breaks white noise focus study discipline spotify youtube music playlists queue shuffle",practice:"solve test exercises",workspace:"notes notebook",nlm:"ai prompt builder studio generate source JSON",home:"today dashboard",guide:"walkthrough start here"};
+    const navAliases={"pomodoro":"pomodoro focus timer countdown work break long break study focus clock", "fs-lab":"financial statements audit reports JSON PDF import source evidence standard IFRS PFRS 18 PAS analysis",psets:"written problems problem sets worksheets",mcq:"quiz questions multiple choice mcq",vault:"flashcards recall",ask:"tutor gemini ai",calendar:"weekly planner month exam schedule",mistakes:"wrong answers review queue",insights:"analytics progress",library:"library find materials missing materials topics import study library browse organize",study:"learn session plan",routine:"daily routine breaks white noise focus study discipline spotify youtube music playlists queue shuffle",practice:"solve test exercises",workspace:"notes notebook",nlm:"ai prompt builder studio generate source JSON",home:"today dashboard",guide:"walkthrough start here"};
     const navNeedle=navSearch.trim().toLocaleLowerCase();
     const pinnedVisible=sidebarPrefs.pinned.filter(id=>(!window.__BSA_SHARED_MODE__||BSA227_SHARED_ROUTES.has(id))&&
       !sidebarPrefs.hidden.includes(id)&&bsa46ToolVisible(subject,id)&&tabs.some(t=>t[0]===id));
@@ -21682,9 +21985,9 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       // Specialized screens own their headings and side navigation. Rendering a
       // second theme-specific banner here buries lecture content on iPad and
       // cannot be reliably fixed with a CSS-only hide (old cached styles).
-      !['home','study','focus','practice','routine','library','insights','lectures','psets','mcq','vault','ask','rules','fs-lab','workspace','accounting-lab','accounting-cycle','subjects'].includes(nav.tab)
+      !['home','study','practice','routine','pomodoro','library','insights','lectures','psets','mcq','vault','ask','rules','fs-lab','workspace','accounting-lab','accounting-cycle','subjects'].includes(nav.tab)
         && h(BSA43ThemeNavigation,{theme:data.settings.presentationTheme||"studio",tab:nav.tab,opts:nav.opts,go,subject}),
-      nav.tab === "subjects" && h(BSA12Subjects,{data,update,activeId:data.activeId,onOpen:id=>{setData(d=>({...d,activeId:id}));go('home')},onManage:()=>setModal('subjects'),toast,onRemoved:()=>{setNav(n=>({...n,tab:'subjects',key:n.key+1}))}}), nav.tab === "guide" && h(BSA3StartGuide,{go,subject}), nav.tab === "routine" && h(BSA228StudyRoutine,{subject,go,toast}), nav.tab === "focus" && h(BSA16FocusStudio,{key:subject.id,subject,go,toast}), nav.tab === "break" && h(BreakCorner), nav.tab === "joy" && h(JoyHub,{go}), nav.tab === "life" && h(StudyLife,{go}), nav.tab === "achievements" && h(AcademicProgress,{go}), nav.tab === "stats-clean" && h(StudyReport,{data,update,toast,go}), nav.tab === "private-vault" && !window.__BSA_SHARED_MODE__ && h(PrivateVault,{toast}), nav.tab === "personalize" && h(PersonalizationCorner), nav.tab === "howto" && h(HowToCorner,{go}), nav.tab === "toolkit" && h(ToolkitErrorBoundary,null,h(ToolkitView, {subject,toast,data,go,initialTool:nav.opts?.tool})), nav.tab === "curriculum" && h(CurriculumView, {data, update, toast, go}), nav.tab === "home" && h(BSA3Today, { ...viewProps }), nav.tab === "study" && h(BSA205Study,{...viewProps}), nav.tab === "library" && h(BSA205Library,{...viewProps}), nav.tab === "insights" && h(BSA205Mastery,{...viewProps}), nav.tab === "accounting-cycle" && h(BSA205Cycle,{...viewProps}), nav.tab === "fs-lab" && h(BSA43FinancialStatements,{...viewProps}), nav.tab === "accounting-lab" && h(BSA187AccountingLab,{subject,update,toast,go,init:nav.opts}), nav.tab === "week" && h(BSA344Schedule,{subject,update,go,openEditor,toast,init:nav.opts,initialMode:"week"}), nav.tab === "knowledge" && h(BSA192KnowledgeMap,{subject,go,init:nav.opts}), nav.tab === "safety" && h(BSA193DeviceSafety,{data,go,toast}), nav.tab === "practice" && h(React.Fragment,null,h(BSA3Practice,{ ...viewProps, data }),bsa46ToolVisible(subject,'fs-lab')&&h('div',{className:'bsa42-fs-shortcut'},h('div',null,h('strong',null,'Financial Statement Lab'),h('p',null,'Import report JSON, inspect audited disclosures, and practice any accounting standard.')),h('button',{className:'btn',onClick:()=>go('fs-lab')},'Open Financial Statements ↗'))), nav.tab === "mcq" && h(MCQPage,{...viewProps}), nav.tab === "rules" && h(RulesLibrary,{...viewProps}), nav.tab === "roadmap" && /* @__PURE__ */ React.createElement(RoadmapView, { ...viewProps }), nav.tab === "vault" && /* @__PURE__ */ React.createElement(VaultView, { ...viewProps }), nav.tab === "mistakes" && /* @__PURE__ */ React.createElement(MistakesView, { ...viewProps }), nav.tab === "calendar" && h(BSA344Schedule,{subject,update,go,openEditor,toast,init:nav.opts,initialMode:"month"}), nav.tab === "grades" && h(GradesView, { ...viewProps, allSubjects: data.subjects, openSubject: openGrades, downloads }), nav.tab === "workspace" && h(BSA181Workspace, { ...viewProps, initialTab:nav.opts?.tab, undoAvailable:!!undo, onGlobalUndo:doUndo }), nav.tab === "lectures" && h(LxView, { ...viewProps }), nav.tab === "psets" && h(BSA43ProblemSets, { ...viewProps }), nav.tab === "class" && h(ClassLife, { ...viewProps }), nav.tab === "ask" && h(AskView, { ...viewProps, key:subject.id }), React.createElement(SyncBadge, { className: "mobile-only", onOpen: openSync }))),
+      nav.tab === "subjects" && h(BSA12Subjects,{data,update,activeId:data.activeId,onOpen:id=>{setData(d=>({...d,activeId:id}));go('home')},onManage:()=>setModal('subjects'),toast,onRemoved:()=>{setNav(n=>({...n,tab:'subjects',key:n.key+1}))}}), nav.tab === "guide" && h(BSA3StartGuide,{go,subject}), nav.tab === "routine" && h(BSA228StudyRoutine,{subject,go,toast}), nav.tab === "pomodoro" && h(BSA250Pomodoro,{subject,go,toast}), nav.tab === "break" && h(BreakCorner), nav.tab === "joy" && h(JoyHub,{go}), nav.tab === "life" && h(StudyLife,{go}), nav.tab === "achievements" && h(AcademicProgress,{go}), nav.tab === "stats-clean" && h(StudyReport,{data,update,toast,go}), nav.tab === "private-vault" && !window.__BSA_SHARED_MODE__ && h(PrivateVault,{toast}), nav.tab === "personalize" && h(PersonalizationCorner), nav.tab === "howto" && h(HowToCorner,{go}), nav.tab === "toolkit" && h(ToolkitErrorBoundary,null,h(ToolkitView, {subject,toast,data,initialTool:nav.opts?.tool,go})), nav.tab === "curriculum" && h(CurriculumView, {data, update, toast, go}), nav.tab === "home" && h(BSA3Today, { ...viewProps }), nav.tab === "study" && h(BSA205Study,{...viewProps}), nav.tab === "library" && h(BSA205Library,{...viewProps}), nav.tab === "insights" && h(BSA205Mastery,{...viewProps}), nav.tab === "accounting-cycle" && h(BSA205Cycle,{...viewProps}), nav.tab === "fs-lab" && h(BSA43FinancialStatements,{...viewProps}), nav.tab === "accounting-lab" && h(BSA187AccountingLab,{subject,update,toast,go,init:nav.opts}), nav.tab === "week" && h(BSA344Schedule,{subject,update,go,openEditor,toast,init:nav.opts,initialMode:"week"}), nav.tab === "knowledge" && h(BSA192KnowledgeMap,{subject,go,init:nav.opts}), nav.tab === "safety" && h(BSA193DeviceSafety,{data,go,toast}), nav.tab === "practice" && h(React.Fragment,null,h(BSA3Practice,{ ...viewProps, data }),bsa46ToolVisible(subject,'fs-lab')&&h('div',{className:'bsa42-fs-shortcut'},h('div',null,h('strong',null,'Financial Statement Lab'),h('p',null,'Import report JSON, inspect audited disclosures, and practice any accounting standard.')),h('button',{className:'btn',onClick:()=>go('fs-lab')},'Open Financial Statements ↗'))), nav.tab === "mcq" && h(MCQPage,{...viewProps}), nav.tab === "rules" && h(RulesLibrary,{...viewProps}), nav.tab === "roadmap" && /* @__PURE__ */ React.createElement(RoadmapView, { ...viewProps }), nav.tab === "vault" && /* @__PURE__ */ React.createElement(VaultView, { ...viewProps }), nav.tab === "mistakes" && /* @__PURE__ */ React.createElement(MistakesView, { ...viewProps }), nav.tab === "calendar" && h(BSA344Schedule,{subject,update,go,openEditor,toast,init:nav.opts,initialMode:"month"}), nav.tab === "grades" && h(GradesView, { ...viewProps, allSubjects: data.subjects, openSubject: openGrades, downloads }), nav.tab === "workspace" && h(BSA181Workspace, { ...viewProps, initialTab:nav.opts?.tab, undoAvailable:!!undo, onGlobalUndo:doUndo }), nav.tab === "lectures" && h(LxView, { ...viewProps }), nav.tab === "psets" && h(BSA43ProblemSets, { ...viewProps }), nav.tab === "class" && h(ClassLife, { ...viewProps }), nav.tab === "ask" && h(AskView, { ...viewProps, key:subject.id }), React.createElement(SyncBadge, { className: "mobile-only", onOpen: openSync }))),
       /* Persistent music is already mounted above the routed screen. */
       ),
       h(BSA181HighlightTool,{subject,tab:nav.tab,go,toast}),
@@ -21692,7 +21995,7 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       spotlightOpen && h(BSA181Spotlight,{data,go,tools:tabs,onSwitch:(id,tab,opts)=>{setData(d=>({...d,activeId:id}));go(tab,opts)},onClose:()=>setSpotlightOpen(false)}),
       /* @__PURE__ */ h("nav",{className:"bottom-nav v2-bottom-nav","aria-label":"Mobile navigation",onTouchStart:touchNavStart,onTouchEnd:touchNavEnd},
         [["home","Today","home"],["study","Learn","lecture"],["practice","Practice","bolt"],["library","Library","book"]].map(([k,l,ic])=>h("button",{type:"button",key:k,className:nav.tab===k?"on":"","aria-current":nav.tab===k?"page":undefined,onClick:()=>go(k)},h(Icon,{name:ic}),h("span",null,l))),
-        h("button",{type:"button",onClick:()=>setModal("more"),className:"v2-more-mobile"+(!["home","study","practice","library"].includes(nav.tab)?" on":""),"aria-label":"More tools"},h(Icon,{name:"more"}),h("span",null,"More"))), /* @__PURE__ */ React.createElement("div", { className: `toast${msg ? " show" : ""}`, role: "status", "aria-live": "polite" }, msg), h(BSA228BreakMonitor,{toast}), h(FocusBar, { data, update, toast, visuallySuppressed:bsa16GuidedTimerActive(bsa33Journey(subject).session) }), h(BSA212FloatingFocus,{key:subject.id,subject,update,go,toast,nav}), h(BSA216ScrollRail,{route:nav.tab+':'+nav.key}), h(BSA4StudyDock,{key:subject.id,subject,data,settings:data.settings,setSettings,onSwitch:(id,tab)=>{setData(d=>({...d,activeId:id}));go(tab||'insights')},go,navTab:nav.tab}), modal === "quick" && /* @__PURE__ */ React.createElement(QuickAdd, { onClose: () => setModal(null), onPick: (k) => {
+        h("button",{type:"button",onClick:()=>setModal("more"),className:"v2-more-mobile"+(!["home","study","practice","library"].includes(nav.tab)?" on":""),"aria-label":"More tools"},h(Icon,{name:"more"}),h("span",null,"More"))), /* @__PURE__ */ React.createElement("div", { className: `toast${msg ? " show" : ""}`, role: "status", "aria-live": "polite" }, msg), h(BSA228BreakMonitor,{toast}), h(FocusBar, { data, update, toast, visuallySuppressed:bsa212Guided(bsa33Journey(subject).session) }), h(BSA212FloatingFocus,{key:subject.id,subject,update,go,toast,nav}), h(BSA216ScrollRail,{route:nav.tab+':'+nav.key}), h(BSA4StudyDock,{key:subject.id,subject,data,settings:data.settings,setSettings,onSwitch:(id,tab)=>{setData(d=>({...d,activeId:id}));go(tab||'insights')},go,navTab:nav.tab}), modal === "quick" && /* @__PURE__ */ React.createElement(QuickAdd, { onClose: () => setModal(null), onPick: (k) => {
       if (k === "grade") {
         setModal(null);
         go("grades", { gtab: "scores" });
@@ -21819,7 +22122,7 @@ Check units and comparative years; parentheses mean negative numbers. Missing/il
       React.createElement('button',{className:'btn',onClick:()=>bsaDownloadSafeDiagnostics(this.state.error)},'Download safe error report'),
       React.createElement('details',null,React.createElement('summary',null,'Technical details'),React.createElement('pre',null,String(this.state.error&&this.state.error.message||'Unknown render error'))));}
   }
-  if(window.__BSA_TEST__)window.__BSA18_TEST_HOOKS__={bsa41DecorateHtml,bsa41Locate,bsa41SelectionAnchor,bsa41LectureHighlights,bsa41UpdateHighlight,bsa181Add,bsa181Remove,bsa181Read,bsa236LectureKey,BSA236LectureMode,BSA41MarkedText,BSA212FloatingFocus,bsa234ShowGuided,bsa234HideGuided,bsa234GuidedMayShow,bsa224MarkGuidedHidden,bsa229Source,bsa229YouTubeEmbedUrl,bsa229MusicUrl,BSA232PersistentMusic,BSA229FocusMusic,BSA229YouTubePlayer,bsa197QuizKey,bsa197History,bsa197Recall,bsa197Pool,bsa197Pick,bsa228BreakRemaining,bsa228RoutineKey,BSA228StudyRoutine,bsa228BreakAction,bsa228NoiseStart,bsa228NoiseStop,schedule,buildReview,smartTopicStats,bsaAdaptiveSignals,bsaReadinessReport,bsa34LearningSnapshot,bsaUpsertMistake,learningEvidence,learningCapture,AcademicCommandCenter,bsa197LoadDraft,bsa197SaveDraft,bsa197DeleteDraft,bsa18SaveWritten,bsa18LoadWritten,bsa18DeleteWritten,bsa18LatestPractice,bsa18ReadTutorChat,bsa25PracticeHealth,bsa26TutorName,bsa26TopicMatch,bsa26SafeAction,bsa26TutorCapabilityContext,bsa26LocalStudyPlan,BSA26_COPILOT_FEATURES,bsa26SafeReturn,bsa26ReturnFor,bsa26FsDraft,bsa4TutorDraft,bsa27SelectionFocus,bsa27DefaultTutorQuestion,gemSourceSystem,bsa212ModePlan,bsa213QuickPlan,bsa213ReadScope,bsa213Words,bsa213McqScope,bsa213WrittenMinutes,bsa214Archive,bsa214RecentClosed,bsa214HistoryLabel,bsa214AdaptProposal,bsa214TopicStanding,bsa214FoundationSources,mcqDedicatedPool,studyTopics,bsa34TopicMatch,bsa213McqEstimate,bsa214Pack,bsa214Unpack,bsa214MainGet,bsa214MainSet,bsa14ChapterRange,bsa15TopicDeleteImpact,bsa15RemoveRoadmapTopic,BSA15_MCQ_STYLES,bsa13ParseRoadmap,bsa13RoadmapPlan,bsa13CheckGeneratedJSON,bsaBuildGuidedPrompt,NLM_PROMPTS,nlmContext,bsa49TopicParts,bsa49ResolveTopic,bsa49UnmatchedLabels,BSA49TopicLinks,bsa215TopicChapter,bsa215UniqueChapterMatch,bsa215LinkSafety,bsa44Plan,bsa44ParseOne,normTopic,bsa49CanonicalizePack,bsa214BackupGet,bsaBackupPreview,bsaBackupKeys,bsaBackupAllowedKey,bsaBackupDigest,bsaInspectUnifiedBackup,bsaApplyInspectedBackup,loadLocal,bsa212Allocate,bsa212PhaseElapsed,bsa212PhaseGoal,bsa212Action,bsa28SourceHistory,bsa28NewTopicRequest,bsa210TutorCore,bsa28ReadReflections,bsa28WriteReflections,bsa29Meaningful,bsa213ClozeQuality,bsa29Candidates,bsa29Pool,bsa29Exact,bsa29ReadDraft,bsa29SaveDraft,bsa210DuplicateSignal,bsa210MaterialPair,bsa210AnswerMeaning,bsa44Prepare,BSA29ClozePractice,psMathSegments,psMathHtml,psS,psInlineHtml,MultipleChoiceQuiz,MCQPage,PsWrittenDrill,MockExam,AskView,App};
+  if(window.__BSA_TEST__)window.__BSA18_TEST_HOOKS__={bsa41DecorateHtml,bsa41Locate,bsa41SelectionAnchor,bsa41LectureHighlights,bsa41UpdateHighlight,bsa181Add,bsa181Remove,bsa181Read,bsa236LectureKey,BSA236LectureMode,BSA41MarkedText,BSA212FloatingFocus,bsa234ShowGuided,bsa234HideGuided,bsa234GuidedMayShow,bsa224MarkGuidedHidden,bsa229Source,bsa229YouTubeEmbedUrl,bsa229MusicUrl,BSA232PersistentMusic,BSA229FocusMusic,BSA229YouTubePlayer,bsa197QuizKey,bsa197History,bsa197Recall,bsa197Pool,bsa197Pick,bsa228BreakRemaining,bsa228RoutineKey,BSA228StudyRoutine,bsa228BreakAction,bsa228NoiseStart,bsa228NoiseStop,BSA250Pomodoro,bsa250PomodoroPrefs,bsa250Clock,schedule,buildReview,smartTopicStats,bsaAdaptiveSignals,bsaReadinessReport,bsa34LearningSnapshot,bsaUpsertMistake,learningEvidence,learningCapture,AcademicCommandCenter,bsa197LoadDraft,bsa197SaveDraft,bsa197DeleteDraft,bsa18SaveWritten,bsa18LoadWritten,bsa18DeleteWritten,bsa18LatestPractice,bsa18ReadTutorChat,bsa25PracticeHealth,bsa26TutorName,bsa26TopicMatch,bsa26SafeAction,bsa26TutorCapabilityContext,bsa26LocalStudyPlan,BSA26_COPILOT_FEATURES,bsa26SafeReturn,bsa26ReturnFor,bsa26FsDraft,bsa4TutorDraft,bsa27SelectionFocus,bsa27DefaultTutorQuestion,gemSourceSystem,bsa212ModePlan,bsa213QuickPlan,bsa213ReadScope,bsa213Words,bsa213McqScope,bsa213WrittenMinutes,bsa214Archive,bsa214RecentClosed,bsa214HistoryLabel,bsa214AdaptProposal,bsa214TopicStanding,bsa214FoundationSources,mcqDedicatedPool,studyTopics,bsa34TopicMatch,bsa213McqEstimate,bsa214Pack,bsa214Unpack,bsa214MainGet,bsa214MainSet,bsa14ChapterRange,bsa15TopicDeleteImpact,bsa15RemoveRoadmapTopic,BSA15_MCQ_STYLES,bsa13ParseRoadmap,bsa13RoadmapPlan,bsa13CheckGeneratedJSON,bsaBuildGuidedPrompt,NLM_PROMPTS,nlmContext,bsa49TopicParts,bsa49ResolveTopic,bsa49UnmatchedLabels,BSA49TopicLinks,bsa215TopicChapter,bsa215UniqueChapterMatch,bsa215LinkSafety,bsa44Plan,bsa44ParseOne,normTopic,bsa49CanonicalizePack,bsa214BackupGet,bsaBackupPreview,bsaBackupKeys,bsaBackupAllowedKey,bsaBackupDigest,bsaInspectUnifiedBackup,bsaApplyInspectedBackup,loadLocal,bsa212Allocate,bsa212PhaseElapsed,bsa212PhaseGoal,bsa212Action,bsa28SourceHistory,bsa28NewTopicRequest,bsa210TutorCore,bsa28ReadReflections,bsa28WriteReflections,bsa29Meaningful,bsa213ClozeQuality,bsa29Candidates,bsa29Pool,bsa29Exact,bsa29ReadDraft,bsa29SaveDraft,bsa210DuplicateSignal,bsa210MaterialPair,bsa210AnswerMeaning,bsa44Prepare,BSA29ClozePractice,psMathSegments,psMathHtml,psS,psInlineHtml,MultipleChoiceQuiz,MCQPage,PsWrittenDrill,MockExam,AskView,App};
   // v167: Owner app mounts only after this browser has been approved.
   // Shared student dashboards mount normally; the owner authorization script is never exported.
   let bsaOwnerMounted=false;
