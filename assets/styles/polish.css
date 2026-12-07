@@ -5901,3 +5901,34 @@ body>.backdrop .bsa11-more-quick-grid button small{font-size:.68rem;line-height:
 #root .bsa18-exam-entry{margin:10px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft)}
 #root .bsa18-exam :is(button,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){#root .bsa18-exam-work{grid-template-columns:minmax(0,1fr)}#root .bsa18-exam-actions .btn{flex:1 1 auto}#root .bsa18-exam-panel{padding:12px}#root .bsa18-journal{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}}
+
+/* V1.9 — quiet, adaptable study and review surfaces */
+#root .bsa19-topic,#root .bsa19-review-home{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#root .bsa19-review-home{display:grid;gap:12px;margin:10px 0 18px}
+#root .bsa19-review-home h2,#root .bsa19-review-home h3{margin:0;line-height:1.3}
+#root .bsa19-review-home p{margin:4px 0 0}
+#root .bsa19-review-next{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--line);background:var(--accent-soft);border-radius:13px;padding:15px;min-width:0}
+#root .bsa19-review-next>div{min-width:0;flex:1}
+#root .bsa19-review-next .btn{flex:0 1 auto;white-space:normal;max-width:100%;text-align:center}
+#root .bsa19-mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#root .bsa19-mini-stats>div{display:grid;gap:5px;align-content:start;border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--surface);min-width:0}
+#root .bsa19-mini-stats strong{font-size:1.25rem;line-height:1.2;font-variant-numeric:tabular-nums}
+#root .bsa19-mini-stats small{font-size:.75rem;color:var(--muted)}
+#root .bsa19-review-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch;min-width:0}
+#root .bsa19-review-links>button{display:grid;align-content:center;gap:4px;min-width:0;min-height:46px;padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;white-space:normal;cursor:pointer;overflow-wrap:anywhere}
+#root .bsa19-review-links>button strong{font-size:.86rem;line-height:1.35}
+#root .bsa19-review-links>button small{font-size:.74rem;color:var(--muted);line-height:1.4}
+#root .bsa19-review-links>button:is(:hover,.is-active){border-color:var(--accent);background:var(--accent-soft)}
+#root .bsa19-review-more{padding:12px;border:1px solid var(--line);border-radius:12px}
+#root .bsa19-review-more summary,#root .bsa19-topic details>summary{cursor:pointer;font-weight:600;padding:6px 0}
+#root .bsa19-review-more label{display:grid;gap:6px;margin:10px 0}
+#root .bsa19-topic .panel{min-width:0;padding:14px;overflow-wrap:anywhere}
+#root .bsa19-topic .panel>details{border-top:1px solid var(--line);padding:6px 0}
+#root .bsa19-topic .panel>label{display:grid;gap:6px;margin:10px 0}
+#root .bsa19-topic :is(select,textarea,input:not([type=checkbox])){min-width:0;max-width:100%;box-sizing:border-box}
+#root .bsa19-topic .bsa14-resource-open{white-space:normal;overflow-wrap:anywhere;min-width:0;width:100%;text-align:left}
+#root .bsa19-topic-browse .bsa15-directory-row{width:100%;margin:6px 0}
+#root .bsa19-topic .bsa14-check{display:flex!important;align-items:center;gap:8px}
+#root .bsa19-topic .bsa14-stages{margin:10px 0}
+#root :is(.bsa19-topic,.bsa19-review-home) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){#root .bsa19-review-next{align-items:stretch;flex-direction:column}#root .bsa19-review-next .btn{width:100%}#root .bsa19-review-links{grid-template-columns:1fr}#root .bsa19-mini-stats{gap:5px}#root .bsa19-mini-stats>div{padding:8px}#root .bsa19-mini-stats strong{font-size:1rem}#root .bsa19-topic .panel{padding:11px}}
