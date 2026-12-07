@@ -5861,3 +5861,20 @@ body>.backdrop .bsa11-more-quick-grid button small{font-size:.68rem;line-height:
 #root .bsa14-smart-next>span{flex:1 1 220px;min-width:0}
 @media(max-width:410px){#root .bsa14-summary{grid-template-columns:1fr 1fr}#root .bsa14-summary-card:last-child{grid-column:1/-1}}
 #root .bsa14-confidence-note{border-left:3px solid var(--accent);border-radius:6px;padding:9px 11px;background:var(--accent-soft);font-size:.76rem;line-height:1.5;margin:0}
+
+/* V1.5 — topic overview and contextual return; no additional navigation page. */
+#root .bsa15-topic-directory{display:grid;gap:11px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
+#root .bsa15-directory-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px}
+#root .bsa15-directory-head p,#root .bsa15-topic-directory>p{margin:4px 0 0}
+#root .bsa15-directory-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:8px}
+#root .bsa15-directory-filters :is(input,select){min-width:0;width:100%;font-size:16px;padding:10px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:9px}
+#root .bsa15-directory-list{display:grid;gap:7px}
+#root .bsa15-directory-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,115px);text-align:left;align-items:center;gap:12px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;font:inherit}
+#root .bsa15-directory-row.is-active,#root .bsa15-directory-row:hover{border-color:var(--accent)}
+#root .bsa15-directory-row>div{min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}
+#root .bsa15-directory-row small{font-size:.72rem;color:var(--muted);line-height:1.35}
+#root .bsa15-directory-score{text-align:right}
+#root .bsa15-directory-page,#root .bsa15-hub-return{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+#root .bsa15-hub-return{justify-content:flex-start;padding:7px 10px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:.77rem;color:var(--muted)}
+#root .bsa15-hub-return span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:540px){#root .bsa15-directory-filters{grid-template-columns:1fr}#root .bsa15-directory-row{gap:8px;padding:10px;grid-template-columns:minmax(0,1fr) minmax(74px,92px)}}
