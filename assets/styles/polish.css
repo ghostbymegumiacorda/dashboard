@@ -5963,3 +5963,30 @@ body>.backdrop .bsa11-more-quick-grid button small{font-size:.68rem;line-height:
 
 /* V2.3: visible practice choices and clearer solution reading */
 .bsa31-practice-hero h1{font-size:clamp(1.65rem,3vw,2.4rem)}.bsa31-practice-grid{align-items:stretch}.bsa31-practice-tile{min-width:0;text-align:left}.bsa21-solution-step{overflow-wrap:anywhere}.bsa21-solution-step .md table{width:100%;border-collapse:collapse}.bsa21-solution-step .md th,.bsa21-solution-step .md td{padding:8px 10px;text-align:left}.bsa21-solution-final .md{font-variant-numeric:tabular-nums;font-weight:600}.bsa18-exam-actions{flex-wrap:wrap}.bsa43-ps-heading .btn{margin:8px 0}@media(max-width:600px){.bsa31-practice-grid{grid-template-columns:1fr!important}.bsa18-exam-actions .btn{white-space:normal}.bsa21-solution-step .md{font-size:.93rem}}
+
+/* V2.4 — compact comprehensive exam workspace */
+#root .bsa18-exam{max-width:1120px;margin-inline:auto;min-width:0}
+#root .bsa18-exam-head h1{font-size:clamp(1.55rem,2.5vw,2rem);margin:4px 0}
+#root .bsa18-exam-panel,#root .bsa24-generator{padding:clamp(14px,2.3vw,24px);gap:14px;border-radius:16px;min-width:0}
+#root .bsa24-generator{display:grid;gap:14px}
+#root .bsa24-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#root .bsa24-settings label{display:grid;gap:6px;min-width:0}
+#root .bsa24-preview{padding:16px;border:1px solid var(--line);border-radius:12px;display:grid;gap:10px}
+#root .bsa24-saved article{display:grid;gap:10px;padding:16px;border-radius:12px;min-width:0}
+#root .bsa24-paper-tools,#root .bsa24-working{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+#root .bsa24-paper-tools summary,#root .bsa24-working summary,#root .bsa20-navigator summary{cursor:pointer;font-weight:600;line-height:1.4}
+#root .bsa24-paper-tools[open] .bsa18-exam-actions,#root .bsa24-working[open] label{margin-top:12px}
+#root .bsa18-exam-work{grid-template-columns:minmax(0,1fr);gap:16px}
+#root .bsa18-exam-work>div{gap:12px}
+#root .bsa18-exam-work h3.bsa18-source-text{font-size:clamp(1rem,1.6vw,1.15rem);font-weight:500;line-height:1.75;margin:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+#root .bsa18-exam-work input:not([type=radio]):not([type=checkbox]),#root .bsa18-exam-work textarea,#root .bsa18-exam-work select{min-width:0;width:100%;box-sizing:border-box;max-width:100%;font-size:inherit}
+#root .bsa18-exam-work label.bsa18-choice{padding:13px 15px;border-radius:11px;font-weight:400;line-height:1.6}
+#root .bsa18-exam-work label.bsa18-choice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#root .bsa24-journal{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+#root .bsa24-journal-head,#root .bsa24-journal-row{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+#root .bsa24-journal-head{padding:7px 0;font-size:.85rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#root .bsa24-journal-row input{padding:9px 6px;min-height:40px}
+#root .bsa24-journal-row input:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#root .bsa20-navigator{padding:12px;border-radius:12px;border:1px solid var(--line)}
+#root .bsa18-exam .bsa21-solution{max-width:100%;min-width:0}
+@media(max-width:620px){#root .bsa24-settings{grid-template-columns:1fr}#root .bsa24-journal{padding:8px}#root .bsa24-journal-head,#root .bsa24-journal-row{gap:4px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}#root .bsa18-exam-work h3.bsa18-source-text{padding:12px}#root .bsa24-saved article{padding:12px}}
