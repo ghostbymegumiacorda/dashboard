@@ -5281,117 +5281,268 @@ body>.backdrop .bsa45-sidebar-modal .bsa211-shortcut-groups{padding-bottom:18px}
 .bsa15-delete-impact strong{flex:1 1 100%}
 @media(max-width:700px){.topic-row .bsa15-delete-topic{min-height:36px;font-size:11px;padding:5px 8px}.bsa11-chapter-actions .bsa15-delete-topic{margin-left:auto}}
 
-/* V1.6 — Lecture filters: one real search field + one chapter selector.
-   Do not allow flex shrinking to stack "Chapter 22" vertically on iPad. */
-#root .content[data-desk-page="lectures"] .bsa16-lecture-filterbar{
-  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(190px,300px)!important;
-  align-items:end!important;column-gap:12px!important;row-gap:6px!important;
-  max-width:100%;min-width:0;width:100%;margin:5px 0 14px;
-}
-#root .content[data-desk-page="lectures"] .bsa16-filter-field{
-  display:flex;flex-direction:column;gap:6px;min-width:0;
-  font-size:.76rem;font-weight:700;color:var(--muted);
-}
-#root .content[data-desk-page="lectures"] .bsa16-filter-field :is(input,select){
-  display:block!important;flex:none!important;min-width:0!important;max-width:100%!important;
-  width:100%!important;min-height:44px;box-sizing:border-box;line-height:1.3;
-  padding:10px 13px;border-radius:12px;border:1px solid var(--line);
-  background:var(--surface);color:var(--text);font:inherit;font-weight:500;font-size:.86rem;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-#root .content[data-desk-page="lectures"] .bsa16-filter-field :is(input,select):focus-visible{
-  outline:2px solid var(--accent);outline-offset:2px;
-}
-#root .content[data-desk-page="lectures"] .bsa16-lecture-count{
-  grid-column:1 / -1;justify-self:end;color:var(--muted);font-size:.72rem;
-}
-#root .content[data-desk-page="lectures"] .bsa16-group-count{
-  margin-left:10px;font-size:.71rem;font-weight:500;color:var(--muted);white-space:nowrap;
-}
-#root .content[data-desk-page="lectures"] .bsa16-focus-shortcut{white-space:nowrap!important}
-@media(max-width:690px){
-  #root .content[data-desk-page="lectures"] .bsa16-lecture-filterbar{grid-template-columns:minmax(0,1fr)!important}
-  #root .content[data-desk-page="lectures"] .bsa16-filter-chapter{grid-column:1}
-}
+/* V1.6 — Pomodoro & Focus workspace. Uses existing theme tokens and the
+   existing global timer; no duplicate timer surface or study-time counter. */
+.bsa250-page{display:grid;gap:16px;min-width:0;width:100%;max-width:1160px;margin:0 auto;padding:0 0 28px}
+.bsa250-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface));color:var(--text)}
+.bsa250-hero-copy{min-width:0;display:grid;gap:8px}
+.bsa250-eyebrow{display:block;color:var(--accent);font-size:.68rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.bsa250-hero h1{margin:0;font-size:clamp(1.7rem,3.4vw,2.55rem);line-height:1.08;letter-spacing:-.045em}
+.bsa250-hero p{max-width:680px;margin:0;color:var(--muted);font-size:.91rem;line-height:1.55}
+.bsa250-hero-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.bsa250-hero-tags span{display:inline-flex;align-items:center;min-height:29px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:.72rem;font-weight:720}
+.bsa250-hero-mark{flex:0 0 104px;aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:28px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+.bsa250-hero-mark strong{font-size:.64rem;letter-spacing:.13em}
+.bsa250-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;min-width:0;align-items:stretch}
+.bsa250-card{min-width:0;padding:clamp(15px,2vw,22px);border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 5px 20px color-mix(in srgb,var(--text) 4%,transparent)}
+.bsa250-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;margin-bottom:16px}
+.bsa250-section-head h2{margin:3px 0 0;font-size:clamp(1.08rem,1.8vw,1.32rem);line-height:1.2;letter-spacing:-.025em}
+.bsa250-section-head p{margin:6px 0 0;max-width:700px}
+.bsa250-status{flex:0 0 auto;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.68rem;font-weight:800}
+.bsa250-status.running{border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent)}
+.bsa250-clock-layout{display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr);align-items:center;gap:clamp(15px,3vw,28px);min-width:0;padding:4px 0 15px}
+.bsa250-clock-ring{width:min(100%,190px);aspect-ratio:1;display:grid;place-items:center;padding:10px;border-radius:50%;background:conic-gradient(var(--accent) var(--bsa250-progress,0%),var(--surface-2) 0);margin:auto}
+.bsa250-clock-face{width:100%;height:100%;display:grid;align-content:center;justify-items:center;gap:4px;border:1px solid var(--line);border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--surface-2) 55%,transparent)}
+.bsa250-clock-face strong{font-size:clamp(2rem,4vw,2.65rem);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.06em}
+.bsa250-clock-face span{color:var(--muted);font-size:.62rem;font-weight:850;letter-spacing:.16em}
+.bsa250-timer-details{display:grid;gap:8px;min-width:0}
+.bsa250-timer-details>strong{font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.bsa250-timer-details>p{margin:0;line-height:1.5}
+.bsa250-progress-track{height:7px;overflow:hidden;border-radius:99px;background:var(--surface-2)}
+.bsa250-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .3s linear}
+.bsa250-topic-field{display:grid;gap:6px;max-width:360px;color:var(--muted);font-size:.74rem;font-weight:700}
+.bsa250-topic-field select{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.bsa250-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.bsa250-actions .btn{min-height:39px}
+.bsa250-notice{margin:12px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--text);font-size:.76rem;line-height:1.5}
+.bsa250-footnote,.bsa250-help{margin:12px 0 0;color:var(--muted);font-size:.7rem;line-height:1.55}
+.bsa250-reset{flex:0 0 auto;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--muted);font-size:.68rem;font-weight:750;cursor:pointer}
+.bsa250-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.bsa250-setting-field{display:grid;gap:5px;min-width:0;color:var(--text);font-size:.75rem;font-weight:750}
+.bsa250-setting-field input{width:100%;min-width:0;min-height:41px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);font-size:.95rem;font-variant-numeric:tabular-nums}
+.bsa250-setting-field small{color:var(--muted);font-size:.65rem;font-weight:500}
+.bsa250-cycle-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+.bsa250-cycle-step{display:grid;justify-items:center;gap:4px;min-width:0;padding:12px 7px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);text-align:center}
+.bsa250-cycle-step>span{color:var(--muted);font-size:.62rem;font-weight:850;letter-spacing:.1em}
+.bsa250-cycle-step strong{font-size:.78rem}
+.bsa250-cycle-step small{color:var(--muted);font-size:.65rem}
+.bsa250-cycle-step i{font-style:normal;color:var(--muted);font-size:.8rem}
+.bsa250-cycle-step b{font-size:.68rem}
+.bsa250-cycle-step.long{border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.bsa250-tools-section{display:grid;gap:12px;min-width:0;padding-top:4px}
+.bsa250-tools-section .bsa250-section-head{margin:0}
+.bsa250-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+.bsa250-tool-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:76px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:border-color .16s ease,transform .16s ease,background .16s ease}
+.bsa250-tool-card:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface));transform:translateY(-1px)}
+.bsa250-tool-icon{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--accent)}
+.bsa250-tool-copy{display:grid;gap:3px;min-width:0;flex:1 1 auto}
+.bsa250-tool-copy strong{font-size:.79rem;line-height:1.25}
+.bsa250-tool-copy small{color:var(--muted);font-size:.67rem;line-height:1.4}
+.bsa250-tool-arrow{flex:0 0 auto;color:var(--muted);font-size:.95rem}
+@media(max-width:780px){.bsa250-grid{grid-template-columns:minmax(0,1fr)}.bsa250-hero-mark{flex-basis:78px;border-radius:22px}.bsa250-cycle-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.bsa250-hero{align-items:flex-start;padding:16px}.bsa250-hero-mark{flex-basis:58px;border-radius:17px}.bsa250-hero-mark .ico{width:25px!important;height:25px!important}.bsa250-hero-tags{gap:5px}.bsa250-hero-tags span{font-size:.65rem;padding:4px 8px}.bsa250-clock-layout{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.bsa250-clock-ring{width:168px}.bsa250-timer-details{width:100%;text-align:center;justify-items:center}.bsa250-topic-field{width:100%;text-align:left}.bsa250-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bsa250-tools-grid{grid-template-columns:minmax(0,1fr)}.bsa250-actions .btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.bsa250-tool-card,.bsa250-progress-track span{transition:none!important}}
 
-/* V1.6 — Focus Studio: real workflow, not another persistent overlay. */
-#root .bsa16-focus-page{width:100%;max-width:1120px;margin:0 auto;padding-bottom:72px;min-width:0}
-#root .bsa16-focus-header{margin:0 0 17px}
-#root .bsa16-kicker{font-size:.7rem;font-weight:800;letter-spacing:.11em;color:var(--accent);text-transform:uppercase}
-#root .bsa16-focus-header h1{font-size:clamp(1.7rem,3.6vw,2.45rem);line-height:1.13;letter-spacing:-.03em;margin:7px 0}
-#root .bsa16-focus-header p{font-size:.91rem;color:var(--muted);margin:7px 0 0;line-height:1.55;max-width:650px}
-#root .bsa16-focus-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:13px;align-items:start;min-width:0}
-#root .bsa16-focus-card{padding:21px;border:1px solid var(--line);background:var(--surface);border-radius:20px;min-width:0;box-shadow:0 7px 24px -22px #0005}
-#root .bsa16-focus-card h2{font-size:1.06rem;line-height:1.4;margin:0}
-#root .bsa16-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-#root .bsa16-tag{font-size:.68rem;font-weight:700;color:var(--muted);padding:5px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
-#root .bsa16-pomo-card{grid-row:span 2}
-#root .bsa16-side-tools{display:grid;gap:13px;min-width:0}
-#root .bsa16-helper{font-size:.82rem;color:var(--muted);line-height:1.55;margin:4px 0 12px}
-#root .bsa16-focus-card :is(input:not([type="checkbox"]),select,textarea){
-  width:100%;min-width:0;min-height:43px;padding:10px 11px;box-sizing:border-box;
-  border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);
-  font:inherit;font-size:.86rem;line-height:1.45;resize:vertical;
-}
-#root .bsa16-focus-card :is(input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#root .bsa16-focus-card textarea{min-height:74px}
-#root .bsa16-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0}
-#root .bsa16-presets button{min-width:0;min-height:67px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer}
-#root .bsa16-presets button.selected{background:var(--accent-soft);border-color:var(--accent)}
-#root .bsa16-presets strong{font-size:1.13rem}
-#root .bsa16-presets small{font-size:.69rem;color:var(--muted)}
-#root .bsa16-mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;gap:4px;border-radius:12px;background:var(--surface-2)}
-#root .bsa16-mode-picker button{border:0;border-radius:9px;background:transparent;color:var(--muted);min-height:37px;font-size:.78rem;font-weight:750;cursor:pointer}
-#root .bsa16-mode-picker button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px #0002}
-#root .bsa16-duration-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:15px}
-#root .bsa16-duration-grid label,#root .bsa16-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-#root .bsa16-duration-grid label>span,#root .bsa16-field>span{font-size:.71rem;color:var(--muted);font-weight:750}
-#root .bsa16-start{display:block;width:100%;margin-top:17px;min-height:47px}
-#root .bsa16-fine{color:var(--muted);font-size:.72rem;line-height:1.6;margin:13px 0 0}
-#root .bsa16-bigclock{font-size:clamp(3.4rem,7vw,5.1rem);font-variant-numeric:tabular-nums;line-height:1.22;letter-spacing:-.06em;font-weight:800;text-align:center;margin:20px 0 9px;color:var(--text)}
-#root .bsa16-phase{font-size:.85rem;color:var(--muted);font-weight:700;text-align:center;margin:0 0 20px}
-#root .bsa16-focus-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
-#root .bsa16-focus-actions>.btn{flex:1 1 132px;justify-content:center}
-#root .bsa16-mini-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-#root .bsa16-mini-actions .btn{font-size:.76rem;flex:1 1 100px}
-#root .bsa16-parking{grid-column:1 / -1}
-#root .bsa16-park-form{display:flex;gap:8px;align-items:center}
-#root .bsa16-park-form input{flex:1;min-width:0}
-#root .bsa16-park-form button{flex:none;min-height:44px;white-space:nowrap}
-#root .bsa16-park-list{display:grid;gap:5px;padding:0;margin:12px 0;list-style:none;max-height:280px;overflow-y:auto}
-#root .bsa16-park-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;min-width:0}
-#root .bsa16-park-list label{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;overflow-wrap:anywhere;font-size:.83rem;cursor:pointer}
-#root .bsa16-park-list input[type="checkbox"]{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--accent)}
-#root .bsa16-park-list .is-done{text-decoration:line-through;color:var(--muted)}
-#root .bsa16-delete-park{border:0;background:transparent;color:var(--muted);font-size:1.2rem;padding:4px 9px;cursor:pointer;min-width:34px;min-height:34px}
-#root .bsa16-empty{font-size:.81rem;color:var(--muted);padding:8px 0}
-/* Legacy compact pill CSS used !important offsets, which defeated pointer drags. */
-#root .focus-bar.bsa190-focus.bsa16-positioned{
-  top:var(--bsa-float-y)!important;left:var(--bsa-float-x)!important;
-  bottom:auto!important;right:auto!important;transform:none!important;
-}
-#root .focus-bar.bsa190-focus .bsa190-handle{touch-action:none!important;user-select:none;cursor:grab}
-@media(max-width:820px){
-  #root .bsa16-focus-grid{grid-template-columns:minmax(0,1fr)}
-  #root .bsa16-pomo-card{grid-row:auto}
-  #root .bsa16-parking{grid-column:auto}
-}
-@media(max-width:470px){
-  #root .bsa16-focus-page{padding-bottom:105px}
-  #root .bsa16-focus-card{padding:15px;border-radius:16px}
-  #root .bsa16-duration-grid{gap:5px}
-  #root .bsa16-park-form{flex-wrap:wrap}
-  #root .bsa16-park-form button{width:100%}
-}
-@media(prefers-reduced-motion:reduce){
-  #root .bsa16-focus-page *,#root .bsa16-focus-page *::before,#root .bsa16-focus-page *::after{animation:none!important;transition:none!important}
-}
-/* V1.6 — The compact Pomodoro pill is draggable too, including on touch. */
-#root .focus-bar.bsa190-focus.bsa190-collapsed>.bsa190-handle{
-  display:inline-flex!important;align-items:center;justify-content:center;
-  min-width:27px!important;width:27px;min-height:30px!important;height:30px;
-  background:transparent;border:0;color:var(--muted);font-size:17px!important;
-  cursor:grab;touch-action:none!important;padding:2px!important;user-select:none;
-}
-#root .focus-bar.bsa190-focus.bsa190-collapsed>.bsa190-handle:active{cursor:grabbing}
-#root .focus-bar.bsa190-focus.bsa190-collapsed>.bsa190-handle.bsa190-handle{display:inline-flex!important}
+/* The shared floating timer is draggable with mouse, touch or keyboard.
+   Keep a small grip on the minimized pill and honor saved coordinates. */
+.focus-bar.bsa190-focus .bsa190-handle{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 25px;min-width:25px;min-height:30px;padding:0 4px!important;border:0;border-radius:8px;background:var(--surface-2)!important;color:var(--muted)!important;touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab!important}
+.focus-bar.bsa190-focus .bsa190-handle:active{cursor:grabbing!important}
+.focus-bar.bsa190-focus.bsa190-collapsed .bsa190-handle{flex-basis:23px;min-width:23px;min-height:29px;font-size:.9rem}
+.focus-bar.bsa190-focus.bsa190-collapsed>:not(.focus-text):not(.bsa190-toggle):not(.bsa190-handle){display:none!important}
+.focus-bar.bsa190-focus.bsa190-collapsed[style*="top:"]{left:var(--bsa190-left)!important;top:var(--bsa190-top)!important;right:auto!important;bottom:auto!important;transform:none!important}
+@media(max-width:899px){.focus-bar.bsa190-focus.bsa190-collapsed[style*="top:"]{left:var(--bsa190-left)!important;top:var(--bsa190-top)!important;right:auto!important;bottom:auto!important;transform:none!important}}
+.bsa250-cycle-step.current{outline:2px solid color-mix(in srgb,var(--accent) 62%,transparent);outline-offset:1px;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+
+/* V1.7 — Financial Statements Lab: explicit multi-period columns, safe imports,
+   source-linked account inspection, and progressive disclosure. */
+.bsa43-fs-lab .bsa-fs-prompt-controls{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+.bsa43-fs-lab .bsa-fs-prompt-controls label{display:grid;gap:5px;flex:1 1 210px;min-width:0;font-size:.78rem;font-weight:700}
+.bsa43-fs-lab .bsa-fs-prompt-controls select,.bsa43-fs-lab .bsa43-fs-import select{width:100%;min-height:38px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:7px 10px}
+.bsa43-fs-lab .bsa43-fs-import>label{display:grid;gap:5px}
+.bsa-fs-period-chooser,.bsa-fs-merge-warnings,.bsa-fs-validation-issues{border:1px solid var(--line);padding:11px 13px;border-radius:12px;background:var(--surface-2);font-size:.8rem;margin:9px 0}
+.bsa-fs-period-chooser summary,.bsa-fs-merge-warnings summary,.bsa-fs-validation-issues summary{font-weight:780;cursor:pointer}
+.bsa-fs-period-options{display:flex;flex-wrap:wrap;gap:7px 15px;margin-top:10px}
+.bsa-fs-period-options label{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;cursor:pointer}
+.bsa-fs-period-options input{accent-color:var(--accent)}
+.bsa46-statement-table.bsa-fs-multiyear{border-collapse:separate;border-spacing:0;width:max(100%,650px);font-variant-numeric:tabular-nums}
+.bsa-fs-multiyear th,.bsa-fs-multiyear td{min-width:100px}
+.bsa-fs-multiyear th:first-child{min-width:220px}
+.bsa-fs-multiyear thead th{position:sticky;top:0;z-index:4;background:var(--surface-2)}
+.bsa-fs-multiyear th.bsa-fs-sticky-account{position:sticky;left:0;z-index:3;max-width:390px;min-width:220px;background:var(--surface);text-align:left}
+.bsa-fs-multiyear thead th.bsa-fs-sticky-account{z-index:6;background:var(--surface-2)}
+.bsa-fs-account-open,.bsa-fs-note-open{display:inline;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;line-height:inherit;padding:2px 3px;border-radius:6px}
+.bsa-fs-account-open{font-weight:inherit;max-width:100%;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 36%,transparent);text-underline-offset:3px}
+.bsa-fs-note-open{color:var(--accent);font-weight:750;white-space:normal}
+.bsa-fs-account-open:hover,.bsa-fs-note-open:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.bsa-fs-account-open:focus-visible,.bsa-fs-note-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bsa-fs-inspector{margin:12px 0 16px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);min-width:0}
+.bsa-fs-inspector h3{margin:6px 0;overflow-wrap:anywhere}
+.bsa-fs-inspector-amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px;margin:10px 0}
+.bsa-fs-inspector-amounts div{display:grid;gap:5px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bsa-fs-inspector-amounts small{font-size:.7rem;color:var(--muted);overflow-wrap:anywhere}
+.bsa-fs-inspector-amounts strong{font-size:.9rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bsa-fs-inspector-field{padding:8px 0;border-top:1px solid var(--line)}
+.bsa-fs-inspector-field p,.bsa-fs-note-text{line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bsa-fs-inspector-empty{padding:12px;border:1px dashed var(--line);border-radius:11px;color:var(--muted);line-height:1.5;font-size:.79rem}
+.bsa-fs-open-note{color:var(--accent);font-size:.78rem;font-weight:700}
+.bsa-fs-subnote{margin:10px 0 10px 14px;padding:10px;border-left:2px solid var(--line)}
+.bsa-fs-subnote summary{cursor:pointer;font-weight:720}
+.bsa-fs-notetable{max-width:100%;margin:12px 0}
+.bsa-fs-notetable strong{display:block;margin-bottom:6px}
+.bsa-fs-notetable table{min-width:480px}
+.bsa-fs-validation-issues p{margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:750px){.bsa46-statement-table.bsa-fs-multiyear{width:max(100%,580px);font-size:.76rem}.bsa-fs-multiyear th.bsa-fs-sticky-account{min-width:175px;max-width:240px}.bsa43-fs-lab .bsa-fs-prompt-controls{align-items:stretch}.bsa43-fs-lab .bsa-fs-prompt-controls>.btn{flex:1 1 160px}.bsa-fs-inspector{padding:12px}}
+@media(max-width:430px){.bsa-fs-inspector-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}.bsa43-fs-lab .bsa-fs-prompt-controls label{flex-basis:100%}}
+.bsa46-row.bsa46-indent-1 th.bsa-fs-sticky-account{padding-left:18px}
+.bsa46-row.bsa46-indent-2 th.bsa-fs-sticky-account{padding-left:29px}
+.bsa46-row.bsa46-indent-3 th.bsa-fs-sticky-account{padding-left:41px}
+.bsa46-row.bsa46-indent-4 th.bsa-fs-sticky-account{padding-left:53px}
+.bsa46-row.bsa46-indent-5 th.bsa-fs-sticky-account{padding-left:65px}
+.bsa46-row.bsa46-indent-6 th.bsa-fs-sticky-account{padding-left:77px}
+/* V1.15 · consolidated accounting learning experience, non-destructive overrides.
+   Reuses existing theme variables; no hardcoded theme or saved-data changes. */
+.bsa211-semester{min-width:0;max-width:100%;isolation:isolate}
+.bsa211-semester>.v2-panel:first-child{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 66%);border-radius:18px}
+.bsa211-semester .bsa198-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 3px}
+.bsa211-semester .bsa198-metric{min-width:0;box-shadow:0 5px 18px rgba(0,0,0,.035);border-radius:14px}
+.bsa211-semester .bsa198-metric strong{font-variant-numeric:tabular-nums}
+.bsa211-semester .bsa198-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:thin;max-width:100%;padding:6px;gap:5px;position:sticky;top:0;z-index:6;box-shadow:0 5px 18px rgba(0,0,0,.045)}
+.bsa211-semester .bsa198-tabs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;min-height:42px;padding:9px 13px}
+.bsa211-semester>.v2-panel{min-width:0;overflow-wrap:anywhere}
+.bsa211-semester input:not([type=checkbox]),.bsa211-semester select,.bsa211-semester textarea{max-width:100%;min-width:0}
+.bsa211-semester .bsa198-row-actions{flex-wrap:wrap}
+.bsa211-semester button:focus-visible,.bsa211-semester a:focus-visible,.bsa211-semester summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bsa215-mixed{min-width:0}
+.bsa215-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
+.bsa215-controls label{display:flex;flex-direction:column;gap:6px;font-size:.84rem;font-weight:650}
+.bsa215-question{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;margin:13px 0;box-shadow:0 4px 18px rgba(0,0,0,.025)}
+.bsa215-question-type{display:inline-flex;font-size:.73rem;font-weight:750;color:var(--accent);letter-spacing:.025em;margin-bottom:8px}
+.bsa215-question p{line-height:1.5;margin:7px 0}
+.bsa215-question input{width:100%;min-height:41px}
+.bsa215-journal-row,.bsa215-journal-head{display:grid;grid-template-columns:minmax(120px,2fr) repeat(2,minmax(65px,1fr));gap:7px;margin-top:7px;align-items:center}
+.bsa215-journal-head{font-size:.75rem;color:var(--muted);font-weight:750}
+.bsa215-session{padding:10px 12px;background:var(--surface-2);border-radius:10px;color:var(--muted);font-size:.84rem}
+.bsa215-review{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.bsa215-review details{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bsa215-review summary{cursor:pointer;font-weight:700}
+.bsa215-history{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bsa215-history span{flex:1 1 160px;font-size:.82rem}
+@media(max-width:850px){.bsa211-semester .bsa198-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.bsa211-semester .bsa198-tabs{scrollbar-width:thin;position:relative}}
+@media(max-width:510px){.bsa211-semester>.v2-panel:first-child{padding:13px}.bsa211-semester .bsa198-overview{gap:7px}.bsa211-semester .bsa198-tabs{display:flex;grid-template-columns:none;margin-inline:-2px}.bsa211-semester .bsa198-tabs button{font-size:.78rem;padding:8px 11px}.bsa215-question{padding:12px}.bsa215-journal-row,.bsa215-journal-head{grid-template-columns:minmax(100px,1.5fr) minmax(60px,1fr) minmax(60px,1fr);gap:4px}.bsa215-journal-row input{font-size:16px;padding:8px 5px}.bsa215-history .btn{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.bsa211-semester .bsa198-tabs button{scroll-behavior:auto;transition:none}}
+
+/* V1.16 — stage-by-stage accounting cycle and evidence-ledger readability */
+.bsa216-cycle-stages{margin-block:16px;border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--surface-2)}
+.bsa216-cycle-stages>summary{font-weight:750;cursor:pointer;line-height:1.45}
+.bsa216-stage{margin-top:14px;background:var(--surface);padding:14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.bsa216-stage h5{font-size:.97rem;margin:0 0 10px}
+.bsa216-table-scroll{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.bsa216-table-scroll table{min-width:390px;width:100%;border-collapse:collapse}
+.bsa216-table-scroll th,.bsa216-table-scroll td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.bsa216-table-scroll th:first-child,.bsa216-table-scroll td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.bsa216-stage .btn{margin-top:10px}
+.bsa216-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;margin-top:14px}
+.bsa216-skill{border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0;background:var(--surface)}
+.bsa216-skill-count{display:flex;align-items:baseline;gap:9px;margin:8px 0}
+.bsa216-skill-count b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.bsa216-skill-count span{font-size:.78rem;color:var(--muted);line-height:1.4}
+.bsa216-skill p{margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:580px){.bsa216-cycle-stages,.bsa216-stage{padding:10px}.bsa216-skills{grid-template-columns:1fr}.bsa216-table-scroll th,.bsa216-table-scroll td{padding:8px}}
+
+/* V1.17: Accounting cycle feedback and import controls */
+.bsa205-cycle-top .bsa205-action-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.bsa205-ledger-practice .bsa205-table input{min-width:7.5rem;max-width:14rem;font-variant-numeric:tabular-nums}
+.bsa205-result[role=status]{overflow-wrap:anywhere;line-height:1.6}
+@media(max-width:750px){.bsa205-cycle-top .bsa205-action-row{width:100%}.bsa205-cycle-top .bsa205-action-row button{flex:1 1 150px;min-height:42px}.bsa205-ledger-practice .bsa205-table{min-width:530px}}
+
+/* V1.18: Evidence badges and read-only provenance in semester skill cards */
+.bsa216-skills{align-items:stretch}
+.bsa216-skill{min-width:0;overflow-wrap:anywhere}
+.bsa216-skill .muted.small{line-height:1.55}
+@media(max-width:690px){.bsa216-skills{grid-template-columns:minmax(0,1fr)!important}.bsa216-skill{padding:14px!important}}
+
+/* V1.19: evidence-based progress indicators; not syllabus-completion meters */
+.bsa219-overall{display:grid;gap:10px;margin:14px 0 10px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.bsa219-overall-head{display:flex;align-items:start;justify-content:space-between;gap:16px}
+.bsa219-overall-head p{margin:5px 0 0;line-height:1.5}
+.bsa219-percent{font-size:clamp(1.6rem,3vw,2.15rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bsa219-track{position:relative;width:100%;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.bsa219-fill{height:100%;border-radius:inherit;background:var(--accent,#2563eb);transition:width .24s ease}
+.bsa219-skill-track{height:9px;margin:8px 0 5px}
+.bsa219-skill-caption{font-size:.78rem;color:var(--muted)}
+.bsa219-overall>.muted.small{margin:0;line-height:1.55}
+@media(max-width:580px){.bsa219-overall{padding:13px}.bsa219-overall-head{gap:10px}.bsa219-percent{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){.bsa219-fill{transition:none}}
+
+/* V1.23 — Focused review-queue filters and accessible action wrapping */
+.bsa223-filters { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:12px 0; }
+.bsa223-filters label { display:grid; gap:4px; flex:1 1 170px; min-width:0; }
+.bsa223-filters select { width:100%; max-width:100%; min-height:38px; }
+.bsa223-review-actions { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+.bsa222-review-item { min-width:0; }
+.bsa222-review-detail { min-width:0; overflow-wrap:anywhere; }
+@media (max-width:650px) { .bsa223-review-actions { width:100%; } .bsa223-review-actions .btn { flex:1 1 125px; } }
+
+/* V1.24 focus plan: compact, responsive, and separate from mastery progress */
+.bsa224-focus {margin:12px 0 18px; padding:14px; border:1px solid var(--line,rgba(120,130,150,.27)); border-radius:14px; background:var(--card,transparent);}
+.bsa224-focus-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.bsa224-focus-head label {display:flex;align-items:center;gap:8px;font-size:.86rem;}
+.bsa224-focus-head select {min-height:36px;max-width:128px;}
+.bsa224-focus-list {margin:10px 0;padding-left:25px;}
+.bsa224-focus-list li {padding:7px 0;display:list-item;overflow-wrap:anywhere;}
+.bsa224-focus-list li b {float:right; margin-left:12px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+@media(max-width:580px){.bsa224-focus{padding:11px}.bsa224-focus-list li b{float:none;display:block;margin:3px 0 0;}}
+
+/* V1.25 evidence navigation and arithmetic checks */
+.bsa125-account-links{border:1px solid var(--border,#d6dee8);border-radius:13px;padding:12px;margin:12px 0}
+.bsa125-account-links summary{cursor:pointer;font-weight:700}
+.bsa125-related-row{display:flex!important;flex-direction:column;align-items:flex-start!important;white-space:normal;text-align:left;gap:3px;margin:7px 0;width:100%;max-width:100%}
+.bsa125-related-row small{opacity:.72;font-size:.82rem}
+.bsa125-standard-evidence{margin-top:16px;padding:12px;border:1px solid var(--border,#d6dee8);border-radius:14px;max-height:420px;overflow:auto}
+.bsa125-cycle-reconcile{border-left:3px solid #0d9488;background:rgba(13,148,136,.06);padding:12px 14px;margin:12px 0;border-radius:8px}
+@media(max-width:700px){.bsa125-standard-evidence{max-height:320px}.bsa125-related-row{font-size:.92rem;min-height:44px}}
+
+/* V1.26 · integrated accounting worksheet and evidence checks */
+.bsa126-worksheet{min-width:0;overflow:hidden;margin-block:14px}
+.bsa126-worksheet summary{cursor:pointer;font-weight:700;line-height:1.5;padding-block:8px}
+.bsa126-worksheet-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line,#d8e0e8);border-radius:12px;margin:12px 0}
+.bsa126-worksheet-table{width:100%;min-width:690px;border-collapse:separate;border-spacing:0;font-size:.92rem}
+.bsa126-worksheet-table th,.bsa126-worksheet-table td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line,#e5e7eb);background:var(--surface,#fff)}
+.bsa126-worksheet-table th:first-child{text-align:left;min-width:190px;position:sticky;left:0;z-index:2;box-shadow:1px 0 var(--line,#e5e7eb)}
+.bsa126-worksheet-table thead th{position:sticky;top:0;z-index:3;background:var(--surface,#fff)}
+.bsa126-worksheet-table thead th:first-child{z-index:4}
+.bsa126-worksheet-table input{max-width:130px;width:100%;font-size:1rem;text-align:right;padding:8px;border-radius:8px}
+.bsa126-cell-result{display:block;font-size:.72rem;opacity:.75}
+.bsa126-key-reveal{max-height:260px;overflow:auto;padding:12px;border:1px solid var(--line,#e5e7eb);border-radius:12px}
+.bsa126-prereq-evidence{margin:10px 0;padding:12px;border:1px solid var(--line,#d8e0e8);border-radius:12px}
+.bsa126-prereq-evidence summary{cursor:pointer;font-weight:700}
+.bsa126-prereq-row{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--line,#d8e0e8)}
+.bsa126-prereq-row > span{margin-right:10px}
+.bsa126-classify{min-width:0;margin-block:14px}.bsa126-classify summary{font-weight:700;cursor:pointer;padding:8px 0}
+.bsa126-classify-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(170px,220px) minmax(60px,100px);align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--line,#e5e7eb)}
+.bsa126-classify-row select{max-width:100%;min-height:42px}.bsa126-classify-row small{font-size:.8rem}
+@media(max-width:700px){.bsa126-classify-row{grid-template-columns:minmax(0,1fr);gap:5px}}
+
+@media(max-width:760px){.bsa126-worksheet{padding:12px!important}.bsa126-worksheet-table{min-width:630px}.bsa126-worksheet-table th:first-child{min-width:160px}.bsa126-prereq-row{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.bsa126-worksheet *, .bsa126-prereq-evidence *{scroll-behavior:auto!important;animation:none!important}}
+
+/* V1.27: Cross-tool diagnostic — evidence labels, not unverified mastery. */
+.bsa127-gap-summary { margin: 12px 0 18px; padding: 12px 14px; border: 1px solid var(--line, #dce1e7); border-radius: 14px; min-width: 0; }
+.bsa127-gap-summary > summary { cursor: pointer; font-weight: 700; line-height: 1.45; }
+.bsa127-gap-row { padding: 9px 0; border-top: 1px solid var(--line, #dce1e7); overflow-wrap: anywhere; }
+.bsa127-gap-row ul { margin: 6px 0 3px; padding-inline-start: 23px; }
+.bsa127-gap-row li { font-size: .9rem; line-height: 1.5; }
+@media(max-width:640px) { .bsa127-gap-summary { padding: 10px; } .bsa127-gap-row li { font-size: .85rem; } }
+
+/* V1.27: Mobile-friendly source-keyed cash-flow practice table. */
+.bsa127-cashflow { margin-block: 14px; min-width: 0; }
+.bsa127-cashflow > summary { cursor: pointer; font-weight: 700; }
+.bsa127-cashflow-field { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(110px, 190px); align-items: center; gap: 8px; padding-block: 6px; }
+.bsa127-cashflow-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+.bsa127-cashflow-field small { grid-column: 2; }
+@media(max-width:520px) { .bsa127-cashflow-field { grid-template-columns: minmax(0, 1fr); } .bsa127-cashflow-field small {grid-column:1;} }
+
+/* V1.28 — keep backup actions legible and tappable on narrow devices. */
+.bsa193-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bsa193-actions .btn{min-height:40px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){.bsa193-actions>.btn{flex:1 1 100%;min-width:0}}
