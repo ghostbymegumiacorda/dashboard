@@ -30,7 +30,7 @@ THE SOFTWARE.
   if (window.__BSA_DESK_APP_LOADED__) return;
   window.__BSA_DESK_APP_LOADED__ = true;
   // User-facing release label only. Do not use for storage schemas or caches.
-  const BSA_RELEASE_LABEL = "V1.4";
+  const BSA_RELEASE_LABEL = "V1.5";
   const S = (t, p = null, s = false) => ({ t, p, s });
   const CFAS_TOPICS = [
     {
@@ -6217,7 +6217,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
         threadId:typeof m.threadId==='string'&&m.threadId.length<=70?m.threadId:'legacy',
         contextLabel:typeof m.contextLabel==='string'?m.contextLabel.slice(0,120):''}));
   }catch(_){return [];}}
-  function MultipleChoiceQuiz({ subject, update, toast, go, onExit, onBackToBank, onRunningChange, resumeInHeader = false, initialSetId = 'all', initialTopicId = 'all', initialMode = 'smart', initialCount = 10, autoResume = false }) {
+  function MultipleChoiceQuiz({ subject, update, toast, go, onExit, onBackToBank, onRunningChange, resumeInHeader = false, initialSetId = 'all', initialTopicId = 'all', initialMode = 'smart', initialCount = 10, autoResume = false, exactTopicId = '' }) {
     const all=useMemo(()=>mcqDedicatedPool(subject),[subject]);
     const [topic,setTopic]=useState(initialTopicId),[collection,setCollection]=useState(initialSetId);
     const [area,setArea]=useState('all');
@@ -6241,7 +6241,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
     const saved=useRef(false),started=useRef(0),runId=useRef(''),questionStarted=useRef(Date.now());
     const chapters=useMemo(()=>bsa11ChapterCatalog(subject),[subject]);
     const selectedChapter=bsa11FindChapter(chapters,topic);
-    const chapterQuestions=topic==='all'?all:selectedChapter?all.filter(q=>bsa11ChapterMatchesQuestion(selectedChapter,q)):[];
+    const chapterQuestions=exactTopicId&&topic===exactTopicId?bsa15HubMCQPool(subject,exactTopicId,all):topic==='all'?all:selectedChapter?all.filter(q=>bsa11ChapterMatchesQuestion(selectedChapter,q)):[];
     const chapterAreas=bsa11UniqueAreas(chapterQuestions);
     const eligible=chapterQuestions.filter(q=>(collection==='all'||q.setId===collection)&&
       (area==='all'||String(q.subtopic||'').trim().toLocaleLowerCase().replace(/\s+/g,' ')===area));
@@ -6266,6 +6266,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
     };
     const resume=()=>{
       if(!draft)return;
+      if(exactTopicId){const scope=new Set(bsa15HubMCQPool(subject,exactTopicId,all).filter(q=>initialSetId==='all'||q.setId===initialSetId).map(q=>q.id));if(draft.topic!==exactTopicId||!draft.ids.every(id=>scope.has(id))){toast('That paused quiz belongs to another topic or collection. Resume it from the global Resume strip.');return;}}
       const hist=bsa197History(subject.learningEvents||[]);
       const byId=new Map(all.map(q=>[q.id,{...q,_recall:bsa197Recall(q,hist)}]));
       const match=draft.ids.map(id=>byId.get(id)).filter(Boolean);
@@ -6406,7 +6407,7 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
           h(Field,{label:'📚 Chapter / standard'},h('select',{value:selectedChapter?.key||'all',onChange:e=>{setTopic(e.target.value);setCollection('all');setArea('all');}},
             h('option',{value:'all'},'All chapters'),chapters.map(ch=>h('option',{key:ch.key,value:ch.key},(ch.label?ch.label+' · ':'')+ch.title)))),
           h(Field,{label:'Questions'},h('select',{value:count,onChange:e=>setCount(Number(e.target.value))},[1,2,3,4,5,10,15,20,30,50].map(n=>h('option',{key:n,value:n},n))))),
-        h('p',{className:'bsa11-scope-hint'},selectedChapter?
+        h('p',{className:'bsa11-scope-hint'},exactTopicId&&topic===exactTopicId?'Selected roadmap topic only · '+chapterQuestions.length+' linked question(s). Change the chapter to broaden the scope.':selectedChapter?
           'Whole '+(selectedChapter.scope||selectedChapter.title)+' selected · '+chapterQuestions.length+' linked question(s). Every available learning area is included by default.':
           'All available chapters are included. Lecture section headings do not become separate chapter choices.'),
         chapterAreas.length>1&&h('details',{className:'bsa11-area-filter'},
@@ -6591,12 +6592,12 @@ Rules: put the standard number (PAS 7, PFRS 18, RA 9298…) in every "topic" fie
   /* v153: Independent MCQ library and quiz route. */
   function MCQPage({subject,update,toast,go,init,pendingPractice,onQuizRunningChange}){
     const quality=useMemo(()=>bsa12McqAudit(subject),[subject]);
-    const [quizSet,setQuizSet]=useState(()=>init?.resume?'all':(init?.setId||null));
+    const [quizSet,setQuizSet]=useState(()=>init?.resume?(init?.setId||'all'):(init?.setId||null));
     const resumeInHeader=!!(pendingPractice?.kind==='mcq'&&pendingPractice.subjectId===subject.id&&!init?.resume);
     return h("section",{className:"view mcq-page"},
       quizSet!==null ?
         h(MultipleChoiceQuiz,{subject,update,toast,go,initialSetId:quizSet,initialTopicId:init?.topicId||'all',
-          initialMode:init?.mode||'smart',initialCount:init?.count||10,autoResume:!!init?.resume,resumeInHeader,
+          initialMode:init?.mode||'smart',initialCount:init?.count||10,autoResume:!!init?.resume,resumeInHeader,exactTopicId:init?.exactTopicId||'',
           onRunningChange:onQuizRunningChange,onBackToBank:()=>setQuizSet(null),onExit:()=>go('practice')}) :
       h(React.Fragment,null,
         h("div",{className:"page-head"},
@@ -13620,7 +13621,7 @@ ${c.kindHint}` }
      is UI-only, not stored in subject records, and never lets an AI text drive
      arbitrary routes. Save just identity and selection, not source contents. */
   const BSA26_RETURN_TABS = new Set(BSA26_COPILOT_FEATURES.map(x=>x[0]).concat(['week']));
-  const BSA26_RETURN_FIELDS = new Set(['open','topic','topicId','lectureId','sectionIndex','mode','setId','problemId','count','resume','sec','tab','focusId','tool','start','taskId','reportId','standard']);
+  const BSA26_RETURN_FIELDS = new Set(['open','topic','topicId','lectureId','sectionIndex','mode','setId','problemId','count','resume','sec','tab','focusId','tool','start','taskId','reportId','standard','exactTopicId','hubTopicId']);
   function bsa26SafeReturn(value){
     if(!value || typeof value!=='object' || !BSA26_RETURN_TABS.has(value.tab) || value.tab==='ask')return null;
     const opts={};
@@ -22406,7 +22407,7 @@ ${c.kindHint}` }
         h('div',{className:'bsa11-launch-head'},h('div',null,h('span',{className:'bsa205-overline'},'QUICK ACCESS'),h('h2',null,'Start with one study task'),h('p',null,'Four essential shortcuts. Find the full list under More → Jump straight to.'))),
         h('div',{className:'bsa11-launch-grid'},bsa13TodayShortcuts(subject).map(x=>h('button',{type:'button',key:x.id,className:'bsa11-launch-item',onClick:()=>go(x.route,x.opts)},
           h('span',{className:'bsa11-shortcut-mark','aria-hidden':true},x.mark),h('span',{className:'bsa11-launch-item-copy'},h('strong',null,x.title),h('small',null,x.hint)),h('span',{className:'bsa11-launch-arrow','aria-hidden':true},'›'))))),
-      !window.__BSA_SHARED_MODE__&&h('section',{className:'bsa14-today-entry'},h('div',null,h('strong',null,'One topic. All your materials.'),h('p',null,'Open lectures, questions, flashcards, notes, and mistakes together—works for every subject.')),h('button',{className:'btn primary',onClick:()=>go('topic-hub')},'Open Topic Workspace →')),
+      !window.__BSA_SHARED_MODE__&&h('section',{className:'bsa14-today-entry'},h('div',null,h('strong',null,bsa14HubRecent(subject)?'Continue: '+bsa15ChapterFields(bsa14HubRecent(subject)).full:'One topic. All your materials.'),h('p',null,bsa14HubRecent(subject)?'Return to your recent topic or browse the subject’s review priorities.':'Open lectures, questions, flashcards, notes, and mistakes together—works for every subject.')),h('button',{className:'btn primary',onClick:()=>go('topic-hub',bsa14HubRecent(subject)?{topicId:bsa14HubRecent(subject).id}:{})},bsa14HubRecent(subject)?'Continue topic →':'Open Topic Workspace →')),
       h('div',{className:'bsa31-overview bsa33-overview'},
         h('div',{className:'bsa31-overview-title'},h('div',null,h('span',{className:'bsa205-overline'},'ONE CONNECTED WORKFLOW'),h('h2',null,'Learn → Practice → Review'),h('p',null,'Use the steps in order, or jump to the part you need.')),h('span',{className:'bsa31-journey-mark'},'01  →  02  →  03')),
         h('div',{className:'bsa31-route-cards bsa33-path-cards'},steps.map(x=>h('button',{className:'bsa31-route-card bsa33-path-card',type:'button',key:x.number,onClick:()=>go(x.route,x.opts||{}), 'aria-label':x.action+' — '+x.detail},
@@ -22988,8 +22989,9 @@ ${c.kindHint}` }
   function bsa14HubTopicRecords(subject,topicId){
     const s=subject||{},id=String(topicId||'');
     const lectures=(s.lectures||[]).filter(x=>x.topicId===id);
-    const psets=(s.psets||[]).filter(x=>x.topicId===id||(x.problems||[]).some(p=>p.topicId===id));
-    const mcq=(s.mcqSets||[]).filter(x=>x.topicId===id||(x.problems||[]).some(p=>p.topicId===id));
+    const belongs=x=>(x.problems||[]).some(p=>(p.topicId||x.topicId)===id)||(!(x.problems||[]).length&&x.topicId===id);
+    const psets=(s.psets||[]).filter(belongs);
+    const mcq=(s.mcqSets||[]).filter(belongs);
     const cards=(s.cards||[]).filter(x=>x.topicId===id);
     const rules=(s.rules||[]).filter(x=>x.topicId===id);
     const mistakes=(s.mistakes||[]).filter(x=>x.topicId===id&&x.status!=='Cleared');
@@ -23008,13 +23010,13 @@ ${c.kindHint}` }
     }
     for(const set of r.psets){
       if(!(set.problems||[]).length)add('source',set.title||'Written problems','No questions');
-      else if((set.problems||[]).some(q=>!String(q.answer||q.solution||q.correct||'').trim()))add('source',set.title||'Written problems','Some questions have no usable answer or worked solution');
+      else if((set.problems||[]).some(q=>(q.topicId||set.topicId)===topicId&&!String(q.answer||q.solution||q.correct||'').trim()))add('source',set.title||'Written problems','Some questions have no usable answer or worked solution');
     }
     for(const set of r.mcq){
-      if((set.problems||[]).some(q=>!String(q.explanation||q.solution||'').trim()))add('source',set.title||'MCQ library','At least one question has no source-grounded explanation');
+      if((set.problems||[]).some(q=>(q.topicId||set.topicId)===topicId&&!String(q.explanation||q.solution||'').trim()))add('source',set.title||'MCQ library','At least one question has no source-grounded explanation');
     }
     const seen=new Set();let repeats=0;
-    for(const set of [...r.psets,...r.mcq])for(const q of set.problems||[]){const key=String(q.problem||q.question||'').trim().toLowerCase().replace(/\s+/g,' ');if(!key)continue;if(seen.has(key))repeats++;else seen.add(key)}
+    for(const set of [...r.psets,...r.mcq])for(const q of set.problems||[]){if((q.topicId||set.topicId)!==topicId)continue;const key=String(q.problem||q.question||'').trim().toLowerCase().replace(/\s+/g,' ');if(!key)continue;if(seen.has(key))repeats++;else seen.add(key)}
     if(repeats)add('duplicate','Possible duplicate questions',repeats+' exact repeated question text(s); different numerical variants are not automatically duplicates.');
     return rows;
   }
@@ -23026,7 +23028,7 @@ ${c.kindHint}` }
       const stamp=Number(e.at)||Date.parse(e.at)||0,prior=latest.get('mcq:'+key);
       if(!prior||stamp>=prior.at)latest.set('mcq:'+key,{at:stamp,correct:e.result==='correct'});
     }
-    const keyedProblems=new Set();for(const set of r.psets)for(const p of set.problems||[])if(!p.topicId||p.topicId===topicId)keyedProblems.add(set.id+'|'+p.id);
+    const keyedProblems=new Set();for(const set of r.psets)for(const p of set.problems||[])if((p.topicId||set.topicId)===topicId)keyedProblems.add(set.id+'|'+p.id);
     for(const e of subject.writtenEvidence||[]){
       if(!e||typeof e.correct!=='boolean'||!['numeric','journal'].includes(e.keyType)||!keyedProblems.has(e.setId+'|'+e.problemId))continue;
       const stamp=Date.parse(String(e.at||''));if(!Number.isFinite(stamp))continue;
@@ -23047,6 +23049,52 @@ ${c.kindHint}` }
     return (subject?.topics||[]).filter(x=>x.kind!=='exam'&&x.studyHub?.openedAt)
       .sort((a,b)=>(b.studyHub.openedAt||0)-(a.studyHub.openedAt||0))[0]||null;
   }
+  /* V1.5 — topic navigator and scoped resume. Existing records remain authoritative. */
+  function bsa15HubDirectory(subject){
+    return (subject.topics||[]).filter(t=>t.kind!=='exam').map(t=>{
+      const r=bsa14HubTopicRecords(subject,t.id),p=bsa14HubProgress(subject,t.id,r);
+      const groups=r.lectures.length+r.psets.length+r.mcq.length+r.cards.length+r.rules.length;
+      return {id:t.id,title:bsa15ChapterFields(t).full,groups,assessed:p.assessed,correct:p.correct,percent:p.percent,
+        review:!!(p.needs||r.mistakes.length||r.due.length),needs:p.needs,mistakes:r.mistakes.length,due:r.due.length,
+        missing:!r.lectures.length||(!r.psets.length&&!r.mcq.length&&!r.cards.length),
+        completed:BSA14_STAGES.filter(x=>Array.isArray(t.studyHub?.completed)&&t.studyHub.completed.includes(x.id)).length,
+        openedAt:Number(t.studyHub?.openedAt)||0};
+    });
+  }
+  function bsa15HubFilter(rows,query,filter){
+    const q=String(query||'').trim().toLowerCase();
+    return rows.filter(r=>(!q||r.title.toLowerCase().includes(q))&&
+      (filter==='all'||filter==='review'&&r.review||filter==='unassessed'&&!r.assessed||filter==='materials'&&r.missing))
+      .sort((a,b)=>Number(b.review)-Number(a.review)||b.openedAt-a.openedAt);
+  }
+  function bsa15HubMCQPool(subject,topicId,pool){
+    const allowed=new Map((subject.mcqSets||[]).map(set=>[set.id,new Set((set.problems||[]).filter(p=>(p.topicId||set.topicId)===topicId).map(p=>'x_'+p.id))]));
+    return (pool||mcqDedicatedPool(subject)).filter(q=>q.topicId===topicId&&allowed.get(q.setId)?.has(q.id));
+  }
+  function bsa15HubResume(subject,topicId,saved,mcqDraft,writtenDraft){
+    if(!saved||!saved.route)return null;
+    const r=bsa14HubTopicRecords(subject,topicId),opts={...(saved.opts||{})};
+    delete opts.resume;delete opts.focus; // never persist tutor prompts or resume an unrelated run
+    const route=saved.route;
+    if(route==='lectures'&&!r.lectures.some(l=>l.id===opts.open))return null;
+    if(route==='psets'){
+      const set=r.psets.find(x=>x.id===opts.open);if(!set)return null;
+      const linked=(set.problems||[]).filter(p=>(p.topicId||set.topicId)===topicId);
+      if(opts.problemId&&!linked.some(p=>p.id===opts.problemId))return null;
+      if(!opts.problemId&&linked.length&&linked.length!==(set.problems||[]).length)opts.problemId=linked[0].id;
+      // Mixed-topic runs cannot be represented as a topic-specific resume.
+      if(!opts.problemId&&writtenDraft?.setId===set.id&&Array.isArray(writtenDraft.order)&&writtenDraft.order.length&&writtenDraft.order.every(id=>(set.problems||[]).some(p=>p.id===id&&(p.topicId||set.topicId)===topicId)))opts.resume=true;
+    }else if(route==='mcq'){
+      if(opts.setId&&opts.setId!=='all'&&!r.mcq.some(x=>x.id===opts.setId))return null;
+      if(!r.mcq.length)return null;
+      opts.topicId=topicId;opts.setId=opts.setId||'all';opts.exactTopicId=topicId;
+      if(mcqDraft?.topic===topicId&&(opts.setId==='all'||mcqDraft.collection===opts.setId)){
+        const allowed=new Set(bsa15HubMCQPool(subject,topicId).filter(q=>opts.setId==='all'||q.setId===opts.setId).map(q=>q.id));
+        if(mcqDraft.ids?.length&&mcqDraft.ids.every(id=>allowed.has(id)))opts.resume=true;
+      }
+    }else if(!['lectures','vault','rules','mistakes','library','practice','fs-lab','workspace','knowledge'].includes(route))return null;
+    return {route,opts};
+  }
   const BSA14_STAGES=[
     {id:'understand',title:'Understand',hint:'Read a source, then explain the main idea.',empty:'You can import a lecture from Study Library.'},
     {id:'recall',title:'Recall',hint:'Try flashcards or short self-test questions without checking notes first.',empty:'Use existing flashcards or MCQs; add source-based cards if needed.'},
@@ -23060,20 +23108,21 @@ ${c.kindHint}` }
     const initial=init?.topicId||init?.open||recent?.id||topics.find(t=>t.status==='In progress')?.id||topics[0]?.id||'';
     const [topicId,setTopicId]=useState(initial),[stage,setStage]=useState('understand');
     const [teachback,setTeachback]=useState(''),[showQuality,setShowQuality]=useState(false),[showAll,setShowAll]=useState(false);
+    const [directoryOpen,setDirectoryOpen]=useState(false),[topicQuery,setTopicQuery]=useState(''),[topicFilter,setTopicFilter]=useState('all'),[topicPage,setTopicPage]=useState(0);
+    const directory=useMemo(()=>directoryOpen?bsa15HubDirectory(subject):[],[subject,directoryOpen]);
+    const matching=bsa15HubFilter(directory,topicQuery,topicFilter),page=Math.min(topicPage,Math.max(0,Math.ceil(matching.length/6)-1));
     const topic=topics.find(x=>x.id===topicId)||topics[0];
     const activeId=topic?.id||'',r=topic?bsa14HubTopicRecords(subject,activeId):null;
     const hub=topic?.studyHub||{},done=Array.isArray(hub.completed)?hub.completed:[];
     const stageRow=BSA14_STAGES.find(x=>x.id===stage)||BSA14_STAGES[0];
     useEffect(()=>{setStage(topic?.studyHub?.lastStage||'understand');setTeachback(String(topic?.studyHub?.teachback||''));setShowQuality(false)},[subject.id,activeId]);
     useEffect(()=>{if(!activeId||window.__BSA_SHARED_MODE__)return;
-      const last=Number(topic?.studyHub?.openedAt)||0;
-      if(Date.now()-last<60000)return;
-      update(s=>{const t=(s.topics||[]).find(x=>x.id===activeId);if(t)t.studyHub={...(t.studyHub||{}),openedAt:Date.now()}});
+      update(null,d=>{const s=d.subjects.find(x=>x.id===subject.id),t=(s?.topics||[]).find(x=>x.id===activeId);if(t)t.studyHub={...(t.studyHub||{}),openedAt:Date.now()}});
     },[subject.id,activeId]);
     const save=(patch)=>{if(window.__BSA_SHARED_MODE__)return;
-      update(s=>{const t=(s.topics||[]).find(x=>x.id===activeId);if(t)t.studyHub={...(t.studyHub||{}),...patch,lastEditedAt:Date.now()};});};
+      update(null,d=>{const s=d.subjects.find(x=>x.id===subject.id),t=(s?.topics||[]).find(x=>x.id===activeId);if(t)t.studyHub={...(t.studyHub||{}),...patch,lastEditedAt:Date.now()};});};
     const changeStage=id=>{setStage(id);save({lastStage:id});};
-    const openActivity=(route,opts={})=>{save({resume:{route,opts},lastStage:stage});go(route,opts)};
+    const openActivity=(route,opts={})=>{const scoped={...opts,hubTopicId:activeId};if(route==='mcq')Object.assign(scoped,{topicId:activeId,setId:opts.setId||'all',exactTopicId:activeId});const resume=bsa15HubResume(subject,activeId,{route,opts:scoped},null,null);save({...(resume?{resume}:{}),lastStage:stage});go(route,scoped)};
     const marked=(id,checked)=>{const completed=checked?[...new Set([...done,id])]:done.filter(x=>x!==id);save({completed});};
     const scored=topic?bsa14HubProgress(subject,activeId,r):{assessed:0,correct:0,percent:null,needs:0};
     const quality=topic?bsa14HubQuality(subject,activeId,r):[];
@@ -23082,15 +23131,17 @@ ${c.kindHint}` }
       h('div',{className:'bsa14-resource-title'},h('strong',null,title),h('span',{className:'bsa14-count'},list.length)),
       list.length?h('div',{className:'bsa14-resource-items'},(showAll?list:list.slice(0,4)).map((x,i)=>h('button',{key:x.id||i,type:'button',className:'bsa14-resource-open',onClick:()=>openActivity(route,optionFn?optionFn(x):{})},h('span',null,x.title||x.q||x.code||x.name||'Linked material'),h('span',{'aria-hidden':true},'›'))),list.length>4&&h('button',{type:'button',className:'btn ghost',onClick:()=>setShowAll(!showAll)},showAll?'Show fewer':'See all '+list.length)):h('p',{className:'muted small'},'No materials explicitly linked to this topic yet.'));
     const firstLecture=r?.lectures[0],firstSet=r?.psets[0];
+    const problemOpts=set=>{const ps=set.problems||[],linked=ps.filter(p=>(p.topicId||set.topicId)===activeId);return {open:set.id,...(linked.length&&linked.length!==ps.length?{problemId:linked[0].id}:{})}};
     const suggestions={understand:firstLecture?{label:'Read linked lecture',route:'lectures',opts:{open:firstLecture.id,topic:activeId}}:{label:'Find a lecture',route:'library',opts:{tab:'topics'}},
       recall:r?.cards.length?{label:'Recall with flashcards',route:'vault',opts:{topic:activeId,drill:true}}:r?.mcq.length?{label:'Try topic MCQs',route:'mcq',opts:{topicId:activeId}}:{label:'Browse topic questions',route:'library',opts:{tab:'topics'}},
       apply:r?.rules.length?{label:'Read source rules',route:'rules',opts:{topicId:activeId}}:{label:'Open supporting materials',route:'library',opts:{tab:'all'}},
-      solve:firstSet?{label:'Solve linked problems',route:'psets',opts:{open:firstSet.id}}:r?.mcq.length?{label:'Solve MCQs',route:'mcq',opts:{topicId:activeId}}:{label:'Find practice problems',route:'library',opts:{tab:'topics'}},
+      solve:firstSet?{label:'Solve linked problems',route:'psets',opts:problemOpts(firstSet)}:r?.mcq.length?{label:'Solve MCQs',route:'mcq',opts:{topicId:activeId}}:{label:'Find practice problems',route:'library',opts:{tab:'topics'}},
       review:r?.mistakes.length?{label:'Correct saved mistakes',route:'mistakes',opts:{topic:activeId}}:{label:'Open spaced review',route:'practice',opts:{start:'review'}}};
     const next=suggestions[stage]||suggestions.understand;
     const used=(r?.lectures.length||0)+(r?.psets.length||0)+(r?.mcq.length||0)+(r?.cards.length||0)+(r?.rules.length||0);
     const completeness=BSA14_STAGES.filter(x=>done.includes(x.id)).length;
     const recommendation=bsa14NextStage(topic,r,scored);
+    const resume=topic?bsa15HubResume(subject,activeId,hub.resume,bsa197LoadDraft(subject.id),bsa18LoadWritten(subject.id)):null;
     const pinnedPriority=(data.subjects||[]).find(x=>x.retentionPriority);
     const todayPriority=pinnedPriority||(data.subjects||[]).find(x=>/\bintermediate\s+accounting\s*(?:1|i)\b/i.test(String(x.name||'')));
     return h('section',{className:'view bsa14-topic-hub'},
@@ -23099,13 +23150,19 @@ ${c.kindHint}` }
       h('div',{className:'bsa14-pickers'},
         h('label',null,'Subject',h('select',{value:subject.id,onChange:e=>onSwitch(e.target.value),'aria-label':'Choose a subject for Topic Workspace'},(data.subjects||[]).map(s=>h('option',{value:s.id,key:s.id},s.name)))),
         h('label',null,'Topic',h('select',{value:activeId,onChange:e=>setTopicId(e.target.value),'aria-label':'Choose a roadmap topic'},topics.map(t=>h('option',{value:t.id,key:t.id},bsa15ChapterFields(t).full))))),
+      topics.length>0&&h('section',{className:'bsa15-topic-directory'},
+        h('div',{className:'bsa15-directory-head'},h('div',null,h('strong',null,'Find a topic'),h('p',{className:'muted small'},'Search your roadmap or see topics that need attention.')),h('button',{className:'btn',type:'button','aria-expanded':directoryOpen,onClick:()=>setDirectoryOpen(v=>!v)},directoryOpen?'Hide topic overview':'Browse '+topics.length+' topics')),
+        directoryOpen&&h(React.Fragment,null,h('div',{className:'bsa15-directory-filters'},h('input',{type:'search',value:topicQuery,placeholder:'Search chapters or topics…','aria-label':'Search roadmap topics',onChange:e=>{setTopicQuery(e.target.value);setTopicPage(0)}}),h('select',{value:topicFilter,'aria-label':'Filter topic overview',onChange:e=>{setTopicFilter(e.target.value);setTopicPage(0)}},[['all','All topics'],['review','Needs review'],['unassessed','Not assessed'],['materials','Missing reading or practice']].map(([id,label])=>h('option',{value:id,key:id},label)))),
+          h('p',{className:'muted small'},matching.length+' matching topic(s) · checked accuracy is not syllabus mastery.'),
+          matching.length?h('div',{className:'bsa15-directory-list'},matching.slice(page*6,page*6+6).map(x=>h('button',{type:'button',key:x.id,className:'bsa15-directory-row'+(x.id===activeId?' is-active':''),onClick:()=>{setTopicId(x.id);setDirectoryOpen(false)}},h('div',null,h('strong',null,x.title),h('small',null,x.review?'Review needed · '+x.needs+' incorrect checked item(s), '+x.mistakes+' open mistakes, '+x.due+' due cards':x.assessed?'Latest checked results':'No independent checks yet'),h('small',null,x.groups+' linked material groups/items · '+x.completed+'/5 self-marked steps')),h('div',{className:'bsa15-directory-score'},h('strong',null,x.percent===null?'—':x.percent+'%'),h('small',null,x.correct+'/'+x.assessed+' checked'),h('div',{className:'bsa14-meter','aria-hidden':'true'},h('span',{style:{width:(x.percent||0)+'%'}})))))):h('p',{className:'muted'},'No matching topics. Change the search or filter.'),
+          matching.length>6&&h('div',{className:'bsa15-directory-page'},h('button',{className:'btn',disabled:page===0,onClick:()=>setTopicPage(page-1)},'Previous'),h('span',null,(page+1)+' / '+Math.ceil(matching.length/6)),h('button',{className:'btn',disabled:(page+1)*6>=matching.length,onClick:()=>setTopicPage(page+1)},'Next')))),
       !topics.length?h('div',{className:'panel bsa14-empty'},h('h2',null,'Start with a roadmap topic'),h('p',null,'Add or import topics for '+subject.name+'. The same Topic Workspace then connects your materials, practice and reviews.'),h('button',{className:'btn primary',onClick:()=>go('roadmap',{add:true})},'Add a topic')):
       h(React.Fragment,null,
         h('div',{className:'bsa14-topic-hero'},
           h('div',null,h('span',{className:'v2-eyebrow'},subject.name+(subject.code?' · '+subject.code:'')),h('h2',null,bsa15ChapterFields(topic).full),topic.due&&h('p',{className:'muted small'},'Topic due: '+topic.due),
             h('div',{className:'bsa14-tags'},h('span',null,used+' linked material groups/items'),h('span',null,scored.assessed+' independently checked item'+(scored.assessed===1?'':'s')),hub.lastEditedAt&&h('span',null,'Notes saved'))),
           h('div',{className:'bsa14-hero-actions'},
-            h('button',{className:'btn primary',onClick:()=>{const saved=hub.resume;if(saved&&typeof saved.route==='string'){const opts={...(saved.opts||{})};if(saved.route==='mcq'&&bsa197LoadDraft(subject.id))opts.resume=true;go(saved.route,opts)}else openActivity(next.route,next.opts)}},hub.resume?'Resume last material':'Start this topic'),
+            h('button',{className:'btn primary',onClick:()=>{if(resume)go(resume.route,{...resume.opts,hubTopicId:activeId});else openActivity(next.route,next.opts)}},resume?'Resume last material':'Start this topic'),
             h('button',{className:'btn',type:'button',onClick:()=>{if(timerState?.running&&!window.confirm('A focus timer is already running. Replace it with a 15-minute timer for this topic?'))return;startTimer({mins:15,topicId:activeId,subjectId:subject.id,label:'Quick study · '+topic.title});toast('15-minute focus timer started for '+topic.title)}},'Quick study · 15 min'),
             !window.__BSA_SHARED_MODE__&&h('button',{className:'btn ghost',type:'button',onClick:()=>update((s,d)=>{const willEnable=!s.retentionPriority;for(const ss of d.subjects||[])ss.retentionPriority=(willEnable&&ss.id===subject.id)})},subject.retentionPriority?'✓ Retention priority · Unpin': 'Set retention priority'))),
         todayPriority&&h('p',{className:'bsa14-priority-line'},'Retention priority: ',h('strong',null,todayPriority.name),pinnedPriority?' · Saved priority.':' · Suggested from your retention subject; pin it to save the setting.',' The same study path works for every subject.'),
@@ -23126,7 +23183,7 @@ ${c.kindHint}` }
               h('button',{className:'btn ghost',onClick:()=>changeStage(BSA14_STAGES[(BSA14_STAGES.findIndex(x=>x.id===stage)+1)%5].id)},'Next step →')))),
         h('div',{className:'bsa14-two-col'},
           h('section',{className:'panel bsa14-linked'},h('h2',null,'Linked materials'),h('p',{className:'muted small'},'Only items with this exact roadmap topic ID appear. Unlinked resources remain in the Study Library.'),
-            r.lectures.length&&resource(r.lectures,'lectures','Lectures',x=>({open:x.id})),r.psets.length&&resource(r.psets,'psets','Written problems',x=>({open:x.id})),r.mcq.length&&resource(r.mcq,'mcq','MCQ sets',()=>({topicId:activeId})),r.cards.length&&resource(r.cards,'vault','Flashcards',()=>({topic:activeId,drill:true})),r.rules.length&&resource(r.rules,'rules','Rules & standards',x=>({topicId:activeId})),!used&&h('p',{className:'muted'},'No linked resources yet. Open your topic coverage to import or link materials without creating duplicates.'),
+            r.lectures.length&&resource(r.lectures,'lectures','Lectures',x=>({open:x.id})),r.psets.length&&resource(r.psets,'psets','Written problems (first linked question if mixed-topic)',problemOpts),r.mcq.length&&resource(r.mcq,'mcq','MCQ sets',x=>({setId:x.id,topicId:activeId})),r.cards.length&&resource(r.cards,'vault','Flashcards',()=>({topic:activeId,drill:true})),r.rules.length&&resource(r.rules,'rules','Rules & standards',x=>({topicId:activeId})),!used&&h('p',{className:'muted'},'No linked resources yet. Open your topic coverage to import or link materials without creating duplicates.'),
             h('div',{className:'bsa14-other-links'},h('button',{className:'btn',onClick:()=>openActivity('fs-lab',{tab:'reports'})},'Explore a financial report'),h('button',{className:'btn',onClick:()=>openActivity('workspace',{tab:'scratch'})},'Open scratchpad'),h('button',{className:'btn',onClick:()=>openActivity('knowledge',{topicId:activeId})},'Knowledge connections'))),
           h('section',{className:'panel bsa14-reflection'},h('h2',null,'Remember it in your own words'),h('p',{className:'muted small'},'Teach-back is a personal note, not an objectively graded answer.'),
             h('label',null,'Your explanation',h('textarea',{rows:6,value:teachback,placeholder:'What is the main idea? Why does it work? Give an example from your source.',onChange:e=>setTeachback(e.target.value),onBlur:()=>{if(teachback!==String(hub.teachback||''))save({teachback})},disabled:!!window.__BSA_SHARED_MODE__})),
@@ -23696,6 +23753,7 @@ ${c.kindHint}` }
             h('small',null,(pendingPractice.subjectName||'Subject')+' · '+pendingPractice.label+' · '+pendingPractice.position+'/'+pendingPractice.total)),
           h('button',{type:'button',className:'btn primary bsa18-resume-btn',onClick:()=>resumePractice(pendingPractice)},'Resume'),
           h('button',{type:'button',className:'btn ghost bsa18-discard-btn',onClick:()=>discardPractice(pendingPractice)},'Discard draft')),
+      !window.__BSA_SHARED_MODE__&&nav.tab!=='topic-hub'&&nav.opts?.hubTopicId&&(subject.topics||[]).some(t=>t.id===nav.opts.hubTopicId)&&h('div',{className:'bsa15-hub-return'},h('button',{type:'button',className:'btn ghost',onClick:()=>go('topic-hub',{topicId:nav.opts.hubTopicId})},'← Back to Topic Workspace'),h('span',null,(subject.topics||[]).find(t=>t.id===nav.opts.hubTopicId)?.title)),
       /* Keep one music instance above the routed page, so its compact in-flow
          placement on phone/iPad does not cover the lecture or focus controls. */
       h(BSA232PersistentMusic,{key:'bsa238-persistent-music',routineOpen:nav.tab==='routine',go}),
@@ -23840,7 +23898,7 @@ ${c.kindHint}` }
       React.createElement('button',{className:'btn',onClick:()=>bsaDownloadSafeDiagnostics(this.state.error)},'Download safe error report'),
       React.createElement('details',null,React.createElement('summary',null,'Technical details'),React.createElement('pre',null,String(this.state.error&&this.state.error.message||'Unknown render error'))));}
   }
-  if(window.__BSA_TEST__)window.__BSA18_TEST_HOOKS__={bsa14HubTopicRecords,bsa14HubQuality,bsa14HubProgress,bsa14NextStage,bsa14HubRecent,bsa128BackupSelfCheck,bsa187Verify,bsa127GapSignals,bsa127ScenarioValues,bsa127GradeWorkingPaper,bsa127WorkingNumber,bsa127ValidateCashFlowKey,bsa127GradeCashFlow,BSA127_CYCLE,bsa126WorksheetKey,bsa126GradeWorksheet,bsa126WorksheetChecks,bsa126GradeClassification,bsa126PrerequisiteEvidence,bsa222ReviewQueue,bsa218UnifiedEvidence,bsa221WrittenEvidence,bsa221WrittenSetProgress,bsa216SkillEvidence,bsa219ProgressStats,bsa217NumberResponse,bsa217GradeLedger,bsa217GradeStatements,bsa213CaseInspect,bsa213CaseCompare,bsa213TrialBalance,bsa41DecorateHtml,bsa41Locate,bsa41SelectionAnchor,bsa41LectureHighlights,bsa41UpdateHighlight,bsa181Add,bsa181Remove,bsa181Read,bsa236LectureKey,BSA236LectureMode,BSA41MarkedText,BSA212FloatingFocus,bsa234ShowGuided,bsa234HideGuided,bsa234GuidedMayShow,bsa224MarkGuidedHidden,bsa229Source,bsa229YouTubeEmbedUrl,bsa229MusicUrl,BSA232PersistentMusic,BSA229FocusMusic,BSA229YouTubePlayer,bsa197QuizKey,bsa197History,bsa197Recall,bsa197Pool,bsa197Pick,bsa228BreakRemaining,bsa228RoutineKey,BSA228StudyRoutine,bsa228BreakAction,bsa228NoiseStart,bsa228NoiseStop,BSA250Pomodoro,bsa250PomodoroPrefs,bsa250Clock,schedule,buildReview,smartTopicStats,bsaAdaptiveSignals,bsaReadinessReport,bsa34LearningSnapshot,bsaUpsertMistake,learningEvidence,learningCapture,AcademicCommandCenter,bsa197LoadDraft,bsa197SaveDraft,bsa197DeleteDraft,bsa18SaveWritten,bsa18LoadWritten,bsa18DeleteWritten,bsa18LatestPractice,bsa18ReadTutorChat,bsa25PracticeHealth,bsa26TutorName,bsa26TopicMatch,bsa26SafeAction,bsa26TutorCapabilityContext,bsa26LocalStudyPlan,BSA26_COPILOT_FEATURES,bsa26SafeReturn,bsa26ReturnFor,bsa26FsDraft,bsa4TutorDraft,bsa27SelectionFocus,bsa27DefaultTutorQuestion,gemSourceSystem,bsa212ModePlan,bsa213QuickPlan,bsa213ReadScope,bsa213Words,bsa213McqScope,bsa213WrittenMinutes,bsa214Archive,bsa214RecentClosed,bsa214HistoryLabel,bsa214AdaptProposal,bsa214TopicStanding,bsa214FoundationSources,mcqDedicatedPool,studyTopics,bsa34TopicMatch,bsa213McqEstimate,bsa214Pack,bsa214Unpack,bsa214MainGet,bsa214MainSet,bsa14ChapterRange,bsa15TopicDeleteImpact,bsa15RemoveRoadmapTopic,BSA15_MCQ_STYLES,bsa13ParseRoadmap,bsa13RoadmapPlan,bsa13CheckGeneratedJSON,bsaBuildGuidedPrompt,NLM_PROMPTS,nlmContext,bsa49TopicParts,bsa49ResolveTopic,bsa49UnmatchedLabels,BSA49TopicLinks,bsa215TopicChapter,bsa215UniqueChapterMatch,bsa215LinkSafety,bsa44Plan,bsa44ParseOne,normTopic,bsa49CanonicalizePack,bsa214BackupGet,bsaBackupPreview,bsaBackupKeys,bsaBackupAllowedKey,bsaBackupDigest,bsaInspectUnifiedBackup,bsaApplyInspectedBackup,loadLocal,bsa212Allocate,bsa212PhaseElapsed,bsa212PhaseGoal,bsa212Action,bsa28SourceHistory,bsa28NewTopicRequest,bsa210TutorCore,bsa28ReadReflections,bsa28WriteReflections,bsa29Meaningful,bsa213ClozeQuality,bsa29Candidates,bsa29Pool,bsa29Exact,bsa29ReadDraft,bsa29SaveDraft,bsa210DuplicateSignal,bsa210MaterialPair,bsa210AnswerMeaning,bsa44Prepare,BSA29ClozePractice,psMathSegments,psMathHtml,psS,psInlineHtml,MultipleChoiceQuiz,MCQPage,PsWrittenDrill,MockExam,AskView,App};
+  if(window.__BSA_TEST__)window.__BSA18_TEST_HOOKS__={bsa15HubDirectory,bsa15HubFilter,bsa15HubResume,bsa15HubMCQPool,bsa14HubTopicRecords,bsa14HubQuality,bsa14HubProgress,bsa14NextStage,bsa14HubRecent,bsa128BackupSelfCheck,bsa187Verify,bsa127GapSignals,bsa127ScenarioValues,bsa127GradeWorkingPaper,bsa127WorkingNumber,bsa127ValidateCashFlowKey,bsa127GradeCashFlow,BSA127_CYCLE,bsa126WorksheetKey,bsa126GradeWorksheet,bsa126WorksheetChecks,bsa126GradeClassification,bsa126PrerequisiteEvidence,bsa222ReviewQueue,bsa218UnifiedEvidence,bsa221WrittenEvidence,bsa221WrittenSetProgress,bsa216SkillEvidence,bsa219ProgressStats,bsa217NumberResponse,bsa217GradeLedger,bsa217GradeStatements,bsa213CaseInspect,bsa213CaseCompare,bsa213TrialBalance,bsa41DecorateHtml,bsa41Locate,bsa41SelectionAnchor,bsa41LectureHighlights,bsa41UpdateHighlight,bsa181Add,bsa181Remove,bsa181Read,bsa236LectureKey,BSA236LectureMode,BSA41MarkedText,BSA212FloatingFocus,bsa234ShowGuided,bsa234HideGuided,bsa234GuidedMayShow,bsa224MarkGuidedHidden,bsa229Source,bsa229YouTubeEmbedUrl,bsa229MusicUrl,BSA232PersistentMusic,BSA229FocusMusic,BSA229YouTubePlayer,bsa197QuizKey,bsa197History,bsa197Recall,bsa197Pool,bsa197Pick,bsa228BreakRemaining,bsa228RoutineKey,BSA228StudyRoutine,bsa228BreakAction,bsa228NoiseStart,bsa228NoiseStop,BSA250Pomodoro,bsa250PomodoroPrefs,bsa250Clock,schedule,buildReview,smartTopicStats,bsaAdaptiveSignals,bsaReadinessReport,bsa34LearningSnapshot,bsaUpsertMistake,learningEvidence,learningCapture,AcademicCommandCenter,bsa197LoadDraft,bsa197SaveDraft,bsa197DeleteDraft,bsa18SaveWritten,bsa18LoadWritten,bsa18DeleteWritten,bsa18LatestPractice,bsa18ReadTutorChat,bsa25PracticeHealth,bsa26TutorName,bsa26TopicMatch,bsa26SafeAction,bsa26TutorCapabilityContext,bsa26LocalStudyPlan,BSA26_COPILOT_FEATURES,bsa26SafeReturn,bsa26ReturnFor,bsa26FsDraft,bsa4TutorDraft,bsa27SelectionFocus,bsa27DefaultTutorQuestion,gemSourceSystem,bsa212ModePlan,bsa213QuickPlan,bsa213ReadScope,bsa213Words,bsa213McqScope,bsa213WrittenMinutes,bsa214Archive,bsa214RecentClosed,bsa214HistoryLabel,bsa214AdaptProposal,bsa214TopicStanding,bsa214FoundationSources,mcqDedicatedPool,studyTopics,bsa34TopicMatch,bsa213McqEstimate,bsa214Pack,bsa214Unpack,bsa214MainGet,bsa214MainSet,bsa14ChapterRange,bsa15TopicDeleteImpact,bsa15RemoveRoadmapTopic,BSA15_MCQ_STYLES,bsa13ParseRoadmap,bsa13RoadmapPlan,bsa13CheckGeneratedJSON,bsaBuildGuidedPrompt,NLM_PROMPTS,nlmContext,bsa49TopicParts,bsa49ResolveTopic,bsa49UnmatchedLabels,BSA49TopicLinks,bsa215TopicChapter,bsa215UniqueChapterMatch,bsa215LinkSafety,bsa44Plan,bsa44ParseOne,normTopic,bsa49CanonicalizePack,bsa214BackupGet,bsaBackupPreview,bsaBackupKeys,bsaBackupAllowedKey,bsaBackupDigest,bsaInspectUnifiedBackup,bsaApplyInspectedBackup,loadLocal,bsa212Allocate,bsa212PhaseElapsed,bsa212PhaseGoal,bsa212Action,bsa28SourceHistory,bsa28NewTopicRequest,bsa210TutorCore,bsa28ReadReflections,bsa28WriteReflections,bsa29Meaningful,bsa213ClozeQuality,bsa29Candidates,bsa29Pool,bsa29Exact,bsa29ReadDraft,bsa29SaveDraft,bsa210DuplicateSignal,bsa210MaterialPair,bsa210AnswerMeaning,bsa44Prepare,BSA29ClozePractice,psMathSegments,psMathHtml,psS,psInlineHtml,MultipleChoiceQuiz,MCQPage,PsWrittenDrill,MockExam,AskView,App};
   // v167: Owner app mounts only after this browser has been approved.
   // Shared student dashboards mount normally; the owner authorization script is never exported.
   let bsaOwnerMounted=false;
