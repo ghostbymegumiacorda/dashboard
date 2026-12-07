@@ -5932,3 +5932,18 @@ body>.backdrop .bsa11-more-quick-grid button small{font-size:.68rem;line-height:
 #root .bsa19-topic .bsa14-stages{margin:10px 0}
 #root :is(.bsa19-topic,.bsa19-review-home) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:640px){#root .bsa19-review-next{align-items:stretch;flex-direction:column}#root .bsa19-review-next .btn{width:100%}#root .bsa19-review-links{grid-template-columns:1fr}#root .bsa19-mini-stats{gap:5px}#root .bsa19-mini-stats>div{padding:8px}#root .bsa19-mini-stats strong{font-size:1rem}#root .bsa19-topic .panel{padding:11px}}
+
+/* V2.0 assessment and material link controls */
+.bsa20-start{margin:0 0 1rem;padding:clamp(12px,2vw,24px)}
+.bsa20-navigator{margin:12px 0;padding:12px;border:1px solid var(--line, #a5b9af);border-radius:12px}
+.bsa20-navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:220px;overflow:auto;margin:12px 0}
+.bsa20-navgrid .btn{min-width:0;padding:7px 2px;min-height:36px;font-variant-numeric:tabular-nums}
+.bsa20-navgrid .bsa20-done{border:2px solid var(--accent,#16825b);font-weight:700}
+.bsa20-share{margin:4px 0;max-width:100%;white-space:normal}
+.bsa18-exam-grid>*{min-width:0}.bsa18-exam-grid input,.bsa18-exam-grid select{max-width:100%}
+@media(max-width:600px){.bsa20-navgrid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}.bsa18-exam-actions>.btn{white-space:normal;max-width:100%}}
+
+/* V2.0: manageable material inventory */
+.bsa20-manage{min-width:0;max-width:100%;display:grid;gap:12px}.bsa20-manage-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line,rgba(125,125,125,.22));overflow-wrap:anywhere;min-width:0}.bsa20-manage-row>span,.bsa20-manage-row>div{flex:1;min-width:0}.bsa20-manage-row input[type=checkbox]{flex:none;width:auto}.bsa20-manage-row .btn{flex:none}.bsa20-manage details{padding:10px;border:1px solid var(--line,rgba(125,125,125,.22));border-radius:12px}.bsa20-manage summary{cursor:pointer;font-weight:600}
+
+.bsa20-card-link{display:flex;flex-direction:column;min-width:0;gap:6px}.bsa20-card-link>.btn{align-self:flex-start}
