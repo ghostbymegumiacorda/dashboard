@@ -30,7 +30,7 @@ THE SOFTWARE.
   if (window.__BSA_DESK_APP_LOADED__) return;
   window.__BSA_DESK_APP_LOADED__ = true;
   // User-facing release label only. Do not use for storage schemas or caches.
-  const BSA_RELEASE_LABEL = "V5.0";
+  const BSA_RELEASE_LABEL = "V5.1";
   const S = (t, p = null, s = false) => ({ t, p, s });
   const CFAS_TOPICS = [
     {
@@ -24456,7 +24456,7 @@ Before export, parse the output, check every item against these rules, recalcula
       h(Icon,{name:'chevron',size:16}));
     const bsa50Mode=bsa50Layout(data.settings.presentationTheme),bsa50IsHorizontal=bsa50Horizontal(bsa50Mode);
     const bsa50Toggle=id=>setBsa49Expanded(v=>id==null||v===id?null:id);
-    return /* @__PURE__ */ React.createElement("div", { className: "shell"+(!bsa50IsHorizontal&&railCompact?" bsa47-rail-collapsed":""), 'data-bsa50-layout':bsa50Mode }, bsa50IsHorizontal?h(BSA50Navigation,{layout:bsa50Mode,subject,tab:nav.tab,opts:nav.opts,expanded:bsa49Expanded,go,onToggle:bsa50Toggle,openAssistant:section=>setModal({automation:section}),subjectButton:subjectsButton('subj-top'),onSearch:()=>setSpotlightOpen(true),onSettings:()=>setSidebarEdit(true),onSync:openSync,brand:h('button',{type:'button',className:'bsa50-brand-button','aria-label':'Open quick menu','aria-expanded':shortcutsOpen,onClick:()=>setShortcutsOpen(v=>!v)},h('span',{className:'brand-mark'},'Σ'),h('span',null,'BSA Study Desk')),shortcuts:shortcutMenu(),pins:pinnedVisible.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)}): /* @__PURE__ */ React.createElement("aside", { className: "rail", "aria-label": "Main" },
+    return /* @__PURE__ */ React.createElement("div", { className: "shell"+(!bsa50IsHorizontal&&railCompact?" bsa47-rail-collapsed":""), 'data-bsa50-layout':bsa50Mode }, bsa50IsHorizontal?h(BSA50Navigation,{layout:bsa50Mode,subject,tab:nav.tab,opts:nav.opts,expanded:bsa49Expanded,go,onToggle:bsa50Toggle,openAssistant:section=>setModal({automation:section}),subjectButton:subjectsButton('subj-top'),onSearch:()=>setSpotlightOpen(true),onSettings:()=>setSidebarEdit(true),onSync:openSync,brand:h('button',{type:'button',className:'bsa50-brand-button','aria-label':'Open quick menu','aria-expanded':shortcutsOpen,onClick:()=>setShortcutsOpen(v=>!v)},h('span',{className:'brand-mark'},'Σ'),h('span',null,'BSA Study Desk')),shortcuts:shortcutMenu(),pins:pinnedVisible.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)}): /* @__PURE__ */ React.createElement("aside", { className: "rail", "aria-label": "Study navigation", tabIndex: 0 },
       h('div',{className:'bsa47-rail-header'},
         h("div",{className:"bsa-shortcut-anchor"},React.createElement("button", { className: "brand brand-home-button", type: "button", onClick: () => setShortcutsOpen(v=>!v), title: "Open quick menu", "aria-label": "Open quick menu", "aria-expanded":shortcutsOpen,"aria-haspopup":"menu" }, /* @__PURE__ */ React.createElement("span", { className: "brand-mark", "aria-hidden": "true" }, "Σ"), /* @__PURE__ */ React.createElement("span", null, "BSA Study Desk")),shortcutMenu()),
         h('button',{type:'button',className:'bsa47-rail-toggle','aria-label':railCompact?'Expand sidebar':'Collapse sidebar','aria-expanded':!railCompact, title:railCompact?'Expand sidebar to show all study tools':'Collapse sidebar to give study materials more room',onClick:toggleRail},h(Icon,{name:'chevron',size:19}))),
