@@ -6374,3 +6374,79 @@ html[data-desk-theme=studio] #root .content .btn:not(.primary){border-radius:10p
 #root .content .bsa43-practice button:focus-visible,#root .content .bsa43-practice summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 @media(max-width:680px){.bsa43-tiles,.bsa43-fields{grid-template-columns:1fr;}.bsa43-review-strip{align-items:stretch;flex-direction:column;}.bsa43-review-strip .btn,.bsa43-actions .btn.primary{width:100%;}.bsa43-tile{min-height:100px!important;}.bsa43-tile-icon{flex-basis:38px;height:38px;}.bsa43-actions small{width:100%;}.bsa43-page-head p{font-size:.9rem;}.bsa43-hero{border-radius:20px!important;}}
 @media(prefers-reduced-motion:reduce){.bsa43-practice *,.bsa43-recall-head *{animation:none!important;transition:none!important;transform:none!important;}}
+
+/* V4.4: quiet, shared recall presentation; theme variables retained. */
+.bsa43-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));}
+.bsa43-fields input{width:100%;min-width:0;min-height:44px;}
+.bsa44-collections .bsa43-tiles{margin-top:12px;}
+.bsa44-round-status{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:baseline;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft);color:var(--text);}
+.bsa44-round-status span{font-size:.88rem;color:var(--muted);}
+.bsa25-attempt .bsa18-choice:focus-within{outline:2px solid var(--accent);outline-offset:2px;}
+@media(max-width:680px){.bsa43-fields{grid-template-columns:1fr;}.bsa44-round-status{flex-direction:column;align-items:flex-start;}}
+
+/* V4.5: consistent recall surfaces across specialised modes */
+#root .content .bsa41-recall .drill-meta,#root .content .bsa-v157-drill .bsa-v157-toolbar,#root .content .mcq-shell .mcq-progress{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px 14px;gap:10px;flex-wrap:wrap;}
+#root .content .bsa41-recall .drill-q,#root .content .bsa-v157-drill .bsa-v157-question,#root .content .mcq-shell .mcq-question{overflow-wrap:anywhere;min-width:0;}
+#root .content .bsa41-recall .grade,#root .content .mcq-shell .mcq-choice,#root .content .bsa-v157-drill .btn{min-height:44px;}
+#root .content .bsa41-recall button:focus-visible,#root .content .mcq-shell button:focus-visible,#root .content .bsa-v157-drill button:focus-visible,#root .content .bsa29-question button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+@media(max-width:680px){#root .content .bsa41-recall .drill-meta,#root .content .bsa-v157-drill .bsa-v157-toolbar,#root .content .mcq-shell .mcq-progress{padding:10px;align-items:flex-start;}#root .content .bsa-v157-drill .bsa-v157-position{min-width:0;}#root .content .bsa41-recall .grade-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}#root .content .bsa41-recall .grade{min-width:0;white-space:normal;}}
+@media(prefers-reduced-motion:reduce){#root .content :is(.bsa41-recall,.mcq-shell,.bsa-v157-drill,.bsa29-question) *{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
+
+/* V4.6 — a single six-destination workspace, contextual tools, quiet modern UI.
+   Use existing theme tokens; no changes to saved palette or theme preferences. */
+#root>.shell>.rail>.rail-nav-wrap.bsa46-rail-nav{padding-block:14px!important;}
+#root>.shell>.rail .bsa46-main-nav{display:grid;gap:5px;padding:0 5px;align-content:start;}
+#root>.shell>.rail .bsa46-main-nav button{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted);font-size:.94rem;font-weight:650;letter-spacing:-.012em;text-align:left;box-shadow:none;transition:background .15s,color .15s,border-color .15s;}
+#root>.shell>.rail .bsa46-main-nav button .ico{flex:0 0 20px;}
+#root>.shell>.rail .bsa46-main-nav button.on{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 27%,var(--line));color:var(--accent);font-weight:750;}
+#root>.shell>.rail .bsa46-main-nav button.on::after{content:"";position:absolute;right:8px;width:5px;height:5px;border-radius:99px;background:var(--accent);}
+#root>.shell>.rail .bsa46-main-nav button:hover:not(.on){background:var(--surface-2);color:var(--text);}
+#root>.shell>.rail .bsa46-unified-utility .bsa213-utility-toggle{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);align-items:center;justify-content:flex-start;gap:10px;}
+#root>.shell.bsa47-rail-collapsed .bsa46-main-nav{padding:0;justify-items:center;}
+#root>.shell.bsa47-rail-collapsed .bsa46-main-nav button{width:46px;min-width:46px;justify-content:center;padding:11px;border-radius:13px;}
+#root>.shell.bsa47-rail-collapsed .bsa46-main-nav button>span,#root>.shell.bsa47-rail-collapsed .bsa46-main-nav button.on::after{display:none;}
+#root>.shell.bsa47-rail-collapsed .bsa46-unified-utility .bsa213-utility-toggle{justify-content:center;}
+#root>.shell>.content .workspace-topbar{border-bottom:1px solid var(--line);margin-bottom:10px;min-width:0;padding-block:7px;}
+#root>.shell>.content .workspace-context{gap:8px;min-width:0;flex-wrap:wrap;}
+#root>.shell>.content .workspace-eyebrow{letter-spacing:.11em;font-size:.69rem;color:var(--accent);}
+#root>.shell>.content .workspace-context>strong{font-weight:750;letter-spacing:-.02em;}
+#root>.shell>.content>.bsa46-section-nav{grid-column:1/-1;flex:0 0 auto;min-width:0;max-width:100%;margin:0 0 18px;padding:5px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.035);}
+.bsa46-section-main{display:flex;gap:6px;align-items:center;min-width:0;}
+.bsa46-section-links{display:flex;flex:1 1 auto;gap:4px;align-items:center;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:1px;}
+.bsa46-section-nav button{font:inherit;font-weight:650;font-size:.83rem;line-height:1.22;white-space:nowrap;min-height:40px;flex:0 0 auto;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);padding:8px 12px;cursor:pointer;transition:background .15s,color .15s;}
+.bsa46-section-nav button.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 32%,var(--line));background:var(--accent-soft);font-weight:750;}
+.bsa46-section-nav button:hover:not(.on){background:var(--surface-2);color:var(--text);}
+.bsa46-section-nav .bsa46-section-more{color:var(--text);background:var(--surface-2);border-color:var(--line);margin-inline-start:auto;font-size:.78rem;max-width:42%;overflow:hidden;text-overflow:ellipsis;}
+.bsa46-section-extra{border-top:1px solid var(--line);padding:7px 3px 2px;margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;}
+.bsa46-section-extra button{min-height:40px;border-color:var(--line);background:var(--surface-2);color:var(--text);white-space:normal;text-align:left;}
+.bsa46-section-nav button:focus-visible,#root .bsa46-main-nav button:focus-visible,#root .bsa46-primary-bottom button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#root .bsa46-practice-continuity{display:grid;gap:6px;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--surface);}
+#root .bsa46-practice-continuity h3,#root .bsa46-practice-continuity p{margin:0;}
+#root .bsa46-practice-continuity p{color:var(--muted);font-size:.9rem;line-height:1.5;}
+#root .bsa46-practice-continuity button{justify-self:start;min-height:44px;}
+#root .bsa31-home .bsa31-hero,#root .bsa43-practice .bsa43-hero{border-radius:23px;box-shadow:0 12px 30px rgba(0,0,0,.045);}
+#root .bsa31-home .bsa205-card,#root .bsa31-home .bsa31-route-card{border-radius:18px;}
+#root .bsa46-settings .bsa47-setting-tool-grid button{min-height:46px;line-height:1.33;}
+#root .bsa46-settings .bsa46-legacy-extras{margin-top:12px;}
+@media(max-width:899px){
+  #root>.shell>.bottom-nav.bsa46-primary-bottom{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:2px!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px))!important;}
+  #root>.shell>.bottom-nav.bsa46-primary-bottom button{min-width:0!important;min-height:55px!important;padding:6px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;border-radius:13px!important;white-space:nowrap!important;}
+  #root>.shell>.bottom-nav.bsa46-primary-bottom button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.60rem,1.6vw,.78rem)!important;font-weight:650!important;}
+  #root>.shell>.bottom-nav.bsa46-primary-bottom button.on{background:var(--accent-soft)!important;color:var(--accent)!important;}
+  #root>.shell>.content>.bsa46-section-nav{margin:0 0 12px;padding:4px;border-radius:13px;}
+  .bsa46-section-nav button{min-height:43px;font-size:.78rem;padding:8px 11px;}
+  .bsa46-section-nav .bsa46-section-more{max-width:34%;padding-inline:9px;}
+  .bsa46-section-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .bsa46-section-extra button{min-width:0;overflow-wrap:anywhere;}
+  #root>.shell>.mobilebar .bsa46-unified-settings{display:inline-flex!important;min-width:42px;min-height:42px;align-items:center;justify-content:center;}
+  #root .bsa46-practice-continuity button{width:100%;}
+}
+@media(prefers-reduced-motion:reduce){.bsa46-section-nav button,#root .bsa46-main-nav button{transition:none!important;animation:none!important;}}
+/* Small phones: every visible contextual label is legible, no hidden horizontal list. */
+@media(max-width:600px){
+  .bsa46-section-links{overflow-x:visible;gap:2px;}
+  .bsa46-section-links button{min-width:0;flex:1 1 0%;white-space:normal;overflow-wrap:break-word;padding:7px 4px;line-height:1.18;font-size:.77rem;}
+  .bsa46-section-nav .bsa46-section-more{flex:0 0 auto;max-width:31%;white-space:nowrap;padding-inline:9px;}
+  body:has(#root .content[data-desk-page="home"]) #bsa216-scroll-layer .bsa216-scroll-rail,
+  body:has(#root .content[data-desk-page="practice"] .bsa43-practice) #bsa216-scroll-layer .bsa216-scroll-rail{display:none!important;}
+}
