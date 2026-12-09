@@ -6888,3 +6888,37 @@ html[data-desk-theme] #root>.shell[data-bsa50-layout="executive"] .bsa48-tile-me
 html[data-desk-theme] #root>.shell[data-bsa50-layout="dock"] .bsa48-tile{background:linear-gradient(150deg,var(--surface),color-mix(in srgb,var(--accent) 6%,var(--surface)))!important;border:1px solid var(--line);}
 @media(max-width:680px){html[data-desk-theme] #root>.shell[data-bsa50-layout="studio"] .bsa48-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}html[data-desk-theme] #root>.shell[data-bsa50-layout="studio"] .bsa48-tile{min-height:152px;padding:13px;gap:6px;}html[data-desk-theme] #root>.shell[data-bsa50-layout="studio"] .bsa48-tile strong{font-size:1rem;}html[data-desk-theme] #root>.shell[data-bsa50-layout="studio"] .bsa48-tile small{font-size:.78rem;}html[data-desk-theme] #root>.shell[data-bsa50-layout="studio"] .bsa48-tile-metric{font-size:.75rem;}}
 @media(max-width:350px){html[data-desk-theme] #root>.shell[data-bsa50-layout="studio"] .bsa48-tile-grid{grid-template-columns:1fr;}}
+
+/* V5.1 — one native sidebar scroll surface. No nested height/overflow trap.
+   Header, search, groups and settings stay reachable even on short viewports. */
+@media (min-width:900px){
+  html body #root>.shell[data-bsa50-layout]>aside.rail{
+    overflow-x:hidden!important;overflow-y:auto!important;
+    touch-action:pan-y!important;overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+    scrollbar-color:color-mix(in srgb,var(--accent) 40%,var(--line)) transparent;
+    scrollbar-gutter:stable;scroll-behavior:auto!important;
+    align-content:start!important;
+  }
+  html body #root>.shell[data-bsa50-layout]>aside.rail>.rail-nav-wrap.bsa46-rail-nav{
+    flex:0 0 auto!important;height:auto!important;min-height:0!important;
+    max-height:none!important;overflow:visible!important;
+    scrollbar-gutter:auto;overscroll-behavior:auto!important;touch-action:pan-y!important;
+  }
+  html body #root>.shell[data-bsa50-layout]>aside.rail>.rail-nav-wrap>.rail-nav{
+    flex:0 0 auto!important;height:auto!important;max-height:none!important;
+    overflow:visible!important;align-content:start!important;
+  }
+  html body #root>.shell[data-bsa50-layout]>aside.rail :is(.bsa49-nav-group,.bsa49-submenu,.bsa49-subgroup){
+    max-height:none!important;overflow:visible!important;touch-action:pan-y!important;
+  }
+  html body #root>.shell[data-bsa50-layout]>aside.rail>.bsa47-utility-rail{
+    flex:0 0 auto!important;margin-top:auto;
+  }
+  html body #root>.shell[data-bsa50-layout]>aside.rail>.bsa47-rail-header,
+  html body #root>.shell[data-bsa50-layout]>aside.rail>.rail-subject,
+  html body #root>.shell[data-bsa50-layout]>aside.rail>.bsa48-rail-search{flex:0 0 auto!important;}
+  html body #root>.shell[data-bsa50-layout]>aside.rail :is(.bsa49-nav-main,.bsa49-nav-expand,.bsa49-sub-link){touch-action:pan-y!important;}
+  html body #root>.shell[data-bsa50-layout]>aside.rail:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  #root .bsa50-tooltray{touch-action:pan-y!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;}
+}
